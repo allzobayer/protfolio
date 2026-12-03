@@ -45,7 +45,6 @@ const header = document.getElementById("site-header");
 const progress = document.getElementById("scroll-progress");
 const toTop = document.getElementById("to-top");
 const scrollDown = document.querySelector(".scroll-down");
-const bgGrid = document.querySelector(".bg-grid");
 let scrollTicking = false;
 
 function updateScrollUI() {
@@ -56,10 +55,6 @@ function updateScrollUI() {
   scrollDown?.classList.toggle("hide", y > 80);
   if (progress) {
     progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-  }
-  /* 8. Parallax grid: shift by a fraction of scroll, wrapped to the 56px pattern */
-  if (bgGrid && !prefersReducedMotion.matches) {
-    bgGrid.style.transform = `translateY(${-(y * 0.15 % 56)}px)`;
   }
   scrollTicking = false;
 }
@@ -334,3 +329,170 @@ if (cursorGlow) {
     cursorGlow.classList.remove("active");
   });
 }
+
+/* ---------- BACKGROUND: STIPPLE-GRAIN SPHERE + LIGHT/DARK MODE ----------
+   Replaces the old grid lines. Thousands of tiny dots form a huge,
+   soft-edged sphere whose density clouds slowly morph (jir-jir grain).
+   Light mode is the default; the toggle switches only the background
+   mode (colors invert so text stays readable; layout/content unchanged). */
+(function initGrainBackground() {
+  const canvas = document.getElementById("bg-grain");
+  const toggle = document.getElementById("bg-mode-toggle");
+  const root = document.documentElement;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  function currentMode() {
+    return root.dataset.bgMode === "dark" ? "dark" : "light";
+  }
+  function syncToggle() {
+    const dark = currentMode() === "dark";
+    if (toggle) {
+      toggle.textContent = dark ? "LIGHT" : "DARK";
+      toggle.setAttribute("aria-pressed", String(dark));
+      toggle.setAttribute(
+        "aria-label",
+        dark ? "Switch background to light mode" : "Switch background to dark mode"
+      );
+    }
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#0d0d0d" : "#ffffff");
+  }
+  syncToggle();
+  toggle?.addEventListener("click", () => {
+    const next = currentMode() === "dark" ? "light" : "dark";
+    if (next === "dark") root.dataset.bgMode = "dark";
+    else delete root.dataset.bgMode;
+    try { localStorage.setItem("bg-mode", next); } catch (e) { /* ignore */ }
+    syncToggle();
+    draw(performance.now(), true);
+  });
+
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let points = [];
+  const pointer = { x: -9999, y: -9999 };
+
+  /* Deterministic pseudo-random so the grain structure is stable. */
+  let seed = 123456789;
+  function rand() {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  }
+
+  function buildPoints() {
+    seed = 123456789;
+    points = [];
+    const target = width <= 560 ? 2600 : 5200;
+    let guard = target * 30;
+    while (points.length < target && guard-- > 0) {
+      /* Sample inside a unit disc. */
+      const angle = rand() * Math.PI * 2;
+      const radius = Math.sqrt(rand());
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      /* Density: feathered rim band + lower-center cloud + sparse core. */
+      const rim = Math.exp(-Math.pow((radius - 0.88) / 0.16, 2));
+      const lowerCloud = Math.exp(-Math.pow((y - 0.35) / 0.38, 2)) * (1 - radius * 0.55);
+      const upperRight = Math.exp(-Math.pow((x - 0.45) / 0.5, 2) - Math.pow((y + 0.45) / 0.45, 2));
+      const density = 0.08 + rim * 0.75 + lowerCloud * 0.55 + upperRight * 0.45;
+      if (rand() > density) continue;
+      points.push({
+        x, y, radius, angle,
+        phase: rand() * Math.PI * 2,
+        size: rand() < 0.12 ? 1.7 : 1.15,
+        teal: rand() < 0.09,
+        baseAlpha: 0.16 + Math.min(density, 1.2) * 0.34,
+      });
+    }
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildPoints();
+    draw(performance.now(), true);
+  }
+
+  function draw(now, force) {
+    if (!width || !height) return;
+    const t = now * 0.001;
+    const dark = currentMode() === "dark";
+    ctx.clearRect(0, 0, width, height);
+    /* Huge sphere, center left of middle, overfilling the viewport. */
+    const cx = width * 0.3 + Math.sin(t * 0.07) * width * 0.015;
+    const cy = height * 0.52 + Math.cos(t * 0.055) * height * 0.02;
+    const R = Math.max(width, height) * 0.58;
+    for (const p of points) {
+      /* Slow morph: density waves travel across the sphere. */
+      const wave = 0.5 + 0.5 * Math.sin(t * 0.45 + p.angle * 2.2 + p.radius * 5.5 + p.phase * 0.35);
+      const shimmer = 0.75 + 0.25 * Math.sin(t * 2.4 + p.phase * 7.0);
+      let alpha = p.baseAlpha * (0.35 + wave * 0.85) * shimmer;
+      const drift = 6 * Math.sin(t * 0.3 + p.phase);
+      const px = cx + p.x * R + Math.cos(p.angle + Math.PI / 2) * drift;
+      const py = cy + p.y * R + Math.sin(p.angle + Math.PI / 2) * drift;
+      /* Gentle pointer glow: nearby grain brightens slightly. */
+      const dx = px - pointer.x;
+      const dy = py - pointer.y;
+      const dist2 = dx * dx + dy * dy;
+      if (dist2 < 19600) alpha += (1 - Math.sqrt(dist2) / 140) * 0.35;
+      if (alpha <= 0.015) continue;
+      if (p.teal) {
+        ctx.fillStyle = dark
+          ? `rgba(94, 234, 212, ${Math.min(alpha, 0.85)})`
+          : `rgba(15, 118, 110, ${Math.min(alpha, 0.8)})`;
+      } else {
+        ctx.fillStyle = dark
+          ? `rgba(235, 238, 242, ${Math.min(alpha, 0.9)})`
+          : `rgba(45, 55, 72, ${Math.min(alpha, 0.85)})`;
+      }
+      ctx.fillRect(px, py, p.size, p.size);
+    }
+    if (force) return;
+  }
+
+  let rafId = null;
+  let lastFrame = 0;
+  function loop(now) {
+    rafId = window.requestAnimationFrame(loop);
+    if (now - lastFrame < 33) return; /* ~30fps is plenty for grain */
+    lastFrame = now;
+    draw(now, false);
+  }
+  function start() {
+    if (rafId === null && !prefersReducedMotion.matches) {
+      rafId = window.requestAnimationFrame(loop);
+    }
+  }
+  function stop() {
+    if (rafId !== null) window.cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  window.addEventListener("pointermove", (event) => {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  }, { passive: true });
+  window.addEventListener("pointerleave", () => { pointer.x = -9999; pointer.y = -9999; });
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(resize, 150);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop(); else start();
+  });
+  prefersReducedMotion.addEventListener?.("change", () => {
+    if (prefersReducedMotion.matches) { stop(); draw(performance.now(), true); }
+    else start();
+  });
+
+  resize();
+  start(); /* no-op under reduced motion: static grain frame only */
+})();
