@@ -6,33 +6,93 @@
 
   <script>
     (function () {
-      var t = "dark";
-      try { t = localStorage.getItem("theme") || "dark"; } catch (e) {}
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark";
+      }
       document.documentElement.setAttribute("data-theme", t);
     })();
   </script>
 
   <title>Abdullah All Zobayer | Python Developer</title>
-  <meta name="description" content="Python developer portfolio: backend, automation, APIs." />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="description" content="Abdullah All Zobayer is a Python developer building backend, automation, data and API projects. Open to internships and freelance Python work." />
+  <meta name="keywords" content="Abdullah All Zobayer, allzobayer, Python developer, Python portfolio, backend developer, automation, FastAPI, REST APIs, Pandas, SQL" />
+  <meta name="author" content="Abdullah All Zobayer" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="color-scheme" content="dark light" />
+  <meta id="theme-color" name="theme-color" content="#0b1220" />
 
+  <link rel="canonical" href="https://allzobayer.github.io/protfolio/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://allzobayer.github.io/protfolio/" />
+  <meta property="og:title" content="Abdullah All Zobayer | Python Developer" />
+  <meta property="og:description" content="Building intelligent systems with Python — backend, automation, data and APIs." />
+  <meta property="og:image" content="https://allzobayer.github.io/protfolio/favicon.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Abdullah All Zobayer | Python Developer" />
+  <meta name="twitter:description" content="Building intelligent systems with Python — backend, automation, data and APIs." />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://allzobayer.github.io/protfolio/#website",
+        "url": "https://allzobayer.github.io/protfolio/",
+        "name": "Abdullah All Zobayer | Python Developer",
+        "description": "Portfolio of Abdullah All Zobayer, a Python developer building backend, automation, data and API projects.",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://allzobayer.github.io/protfolio/#person" }
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": "https://allzobayer.github.io/protfolio/#profile",
+        "url": "https://allzobayer.github.io/protfolio/",
+        "name": "Abdullah All Zobayer | Python Developer",
+        "isPartOf": { "@id": "https://allzobayer.github.io/protfolio/#website" },
+        "mainEntity": { "@id": "https://allzobayer.github.io/protfolio/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://allzobayer.github.io/protfolio/#person",
+        "name": "Abdullah All Zobayer",
+        "alternateName": "allzobayer",
+        "url": "https://allzobayer.github.io/protfolio/",
+        "image": "https://allzobayer.github.io/protfolio/favicon.svg",
+        "jobTitle": "Python Developer",
+        "description": "Python-focused developer building backend, automation, data and API projects. Open to internships and freelance work.",
+        "email": "mailto:zobayer255@gmail.com",
+        "sameAs": ["https://github.com/allzobayer"],
+        "knowsAbout": ["Python", "Backend Development", "Automation", "FastAPI", "REST APIs", "Pandas", "SQL", "Git", "Linux"]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-  <div class="bg-grid"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
 
-  <header class="nav">
-    <a class="logo" href="#top">AZ<span>//OS</span></a>
+  <header class="nav" id="site-header">
+    <a class="logo" href="#top" aria-label="Abdullah All Zobayer — home">AZ<span>//OS</span></a>
 
-    <input type="checkbox" id="nav-toggle" hidden />
-    <label for="nav-toggle" class="burger" aria-label="Menu">
+    <button id="nav-toggle" class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">
       <span></span><span></span><span></span>
-    </label>
+    </button>
 
-    <nav>
+    <nav id="primary-nav" aria-label="Primary">
       <a href="#about">About</a>
       <a href="#stack">Stack</a>
       <a href="#work">Work</a>
@@ -40,22 +100,22 @@
       <a href="#contact">Contact</a>
     </nav>
 
-    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
+      <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
     </button>
 
-    <div class="status"><i></i> ONLINE</div>
+    <div class="status" aria-label="Status: online"><i aria-hidden="true"></i> ONLINE</div>
   </header>
 
-  <main id="top">
+  <main id="main">
     <!-- HERO -->
-    <section class="hero">
+    <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="kicker">import future</p>
-        <h1>Building intelligent systems with <em>Python</em>.</h1>
+        <p class="kicker">Abdullah All Zobayer · import future</p>
+        <h1 id="hero-title">Building intelligent systems with <em>Python</em>.</h1>
 
         <p class="role-line">
-          <span id="typed-text"></span><span class="typed-cursor"></span>
+          <span id="typed-text">Python Developer.</span><span class="typed-cursor" aria-hidden="true"></span>
         </p>
 
         <p class="lead">
@@ -66,15 +126,22 @@
         <div class="cta">
           <a class="btn btn-primary" href="#work">view_projects()</a>
           <a class="btn btn-ghost" href="#contact">ping_me()</a>
+          <a class="btn btn-ghost" href="https://github.com/allzobayer" target="_blank" rel="noopener noreferrer">github()</a>
         </div>
+
+        <ul class="hero-meta" aria-label="Focus areas">
+          <li><span>core</span> Python 3</li>
+          <li><span>focus</span> Backend · Automation</li>
+          <li><span>mode</span> Learning by building</li>
+        </ul>
       </div>
 
-      <aside class="terminal" aria-hidden="true">
-        <div class="term-bar">
-          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <aside class="terminal" aria-label="Python code snippet introducing Abdullah All Zobayer">
+        <div class="term-bar" aria-hidden="true">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
           <span class="term-title">python3 · nexus.py</span>
         </div>
-        <pre><code><span class="cmt"># boot sequence</span>
+        <pre aria-hidden="true"><code><span class="cmt"># boot sequence</span>
 <span class="kw">from</span> pathlib <span class="kw">import</span> Path
 
 <span class="kw">class</span> <span class="cls">Engineer</span>:
@@ -90,23 +157,40 @@
     print(me.mission())</code></pre>
       </aside>
 
-      <a href="#about" class="scroll-down" aria-label="Scroll down">
-        <span class="mouse"><span class="wheel"></span></span>
+      <a href="#about" class="scroll-down" aria-label="Scroll down to About">
+        <span class="mouse" aria-hidden="true"><span class="wheel"></span></span>
         <span class="scroll-text">scroll</span>
       </a>
     </section>
 
     <!-- ABOUT -->
-    <section id="about" class="section reveal">
+    <section id="about" class="section reveal" aria-labelledby="about-title">
       <p class="idx">01 // ABOUT</p>
-      <h2>Human behind the interpreter.</h2>
+      <h2 id="about-title">Human behind the interpreter.</h2>
       <div class="split">
-        <p>
-          <!-- EDIT: write your own bio here (where you study, what you are learning, your goal) -->
-          I'm a Python learner building hands-on programs and strengthening my
-          fundamentals. Next, I'm moving on to OOP, then APIs and automation.
-          My goal is to build useful tools and to start with internships and freelance work.
-        </p>
+        <div>
+          <p>
+            I'm a Python learner building hands-on programs and strengthening my
+            fundamentals. Next, I'm moving on to OOP, then APIs and automation.
+            My goal is to build useful tools and to start with internships and freelance work.
+          </p>
+
+          <ol class="roadmap" aria-label="Learning path">
+            <li>
+              <span class="roadmap-step">now</span>
+              <div><strong>Python fundamentals</strong><p>Hands-on programs, logic and problem solving.</p></div>
+            </li>
+            <li>
+              <span class="roadmap-step">next</span>
+              <div><strong>OOP</strong><p>Structuring code with classes and clean design.</p></div>
+            </li>
+            <li>
+              <span class="roadmap-step">then</span>
+              <div><strong>APIs &amp; automation</strong><p>Useful tools, backend services and workflows.</p></div>
+            </li>
+          </ol>
+        </div>
+
         <ul class="facts">
           <li><span>Name</span> Abdullah All Zobayer</li>
           <li><span>Core</span> Python 3</li>
@@ -117,34 +201,50 @@
     </section>
 
     <!-- STACK -->
-    <section id="stack" class="section reveal">
+    <section id="stack" class="section reveal" aria-labelledby="stack-title">
       <p class="idx">02 // STACK</p>
-      <h2>The Python universe I'm assembling.</h2>
-      <div class="chips">
-        <span>Python</span>
-        <span>FastAPI</span>
-        <span>Pandas</span>
-        <span>SQL</span>
-        <span>Git</span>
-        <span>Linux</span>
-        <span>REST APIs</span>
-        <span>HTML/CSS</span>
-        <span>Automation</span>
+      <h2 id="stack-title">The Python universe I'm assembling.</h2>
+
+      <div class="stack-groups">
+        <div class="stack-group">
+          <h3>Core</h3>
+          <div class="chips">
+            <span>Python</span>
+            <span>SQL</span>
+            <span>HTML/CSS</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>Backend &amp; data</h3>
+          <div class="chips">
+            <span>FastAPI</span>
+            <span>REST APIs</span>
+            <span>Pandas</span>
+            <span>Automation</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <h3>Tools</h3>
+          <div class="chips">
+            <span>Git</span>
+            <span>Linux</span>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- WORK -->
-    <section id="work" class="section reveal">
+    <section id="work" class="section reveal" aria-labelledby="work-title">
       <p class="idx">03 // WORK</p>
-      <h2>Selected executions.</h2>
+      <h2 id="work-title">Selected executions.</h2>
       <div class="cards">
 
         <article class="card project">
           <div class="card-top">
-            <span class="card-num">01</span>
-            <span class="pstatus"><i></i> PLANNED</span>
+            <span class="card-num" aria-hidden="true">01</span>
+            <span class="pstatus"><i aria-hidden="true"></i> PLANNED</span>
           </div>
-          <div class="card-icon">
+          <div class="card-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="20" x2="4" y2="12"></line>
               <line x1="10" y1="20" x2="10" y2="6"></line>
@@ -154,15 +254,17 @@
           </div>
           <h3>Grade Calculator</h3>
           <p>A CLI tool that takes subject marks, calculates the average, and assigns a grade (A+ to F).</p>
+          <p class="card-builds"><span>builds</span> Input handling · conditional logic</p>
           <ul class="tech"><li>Python</li><li>CLI</li><li>if / elif</li></ul>
+          <p class="card-note">Code link will be added when published.</p>
         </article>
 
         <article class="card project">
           <div class="card-top">
-            <span class="card-num">02</span>
-            <span class="pstatus"><i></i> PLANNED</span>
+            <span class="card-num" aria-hidden="true">02</span>
+            <span class="pstatus"><i aria-hidden="true"></i> PLANNED</span>
           </div>
-          <div class="card-icon">
+          <div class="card-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 11l3 3L22 4"></path>
               <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
@@ -170,15 +272,17 @@
           </div>
           <h3>To-Do App</h3>
           <p>Terminal-based task manager to add, view and delete tasks, saved to a text file.</p>
+          <p class="card-builds"><span>builds</span> Functions · file storage</p>
           <ul class="tech"><li>Python</li><li>Functions</li><li>File I/O</li></ul>
+          <p class="card-note">Code link will be added when published.</p>
         </article>
 
         <article class="card project">
           <div class="card-top">
-            <span class="card-num">03</span>
-            <span class="pstatus"><i></i> PLANNED</span>
+            <span class="card-num" aria-hidden="true">03</span>
+            <span class="pstatus"><i aria-hidden="true"></i> PLANNED</span>
           </div>
-          <div class="card-icon">
+          <div class="card-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <circle cx="12" cy="12" r="6"></circle>
@@ -187,18 +291,20 @@
           </div>
           <h3>Number Guessing Game</h3>
           <p>Terminal game where the computer picks a number from 1 to 100 and you guess it with hints.</p>
+          <p class="card-builds"><span>builds</span> Loops · error handling</p>
           <ul class="tech"><li>Python</li><li>random</li><li>while loop</li><li>try / except</li></ul>
+          <p class="card-note">Code link will be added when published.</p>
         </article>
 
       </div>
     </section>
 
     <!-- BLOG -->
-    <section id="blog" class="section reveal">
+    <section id="blog" class="section reveal" aria-labelledby="blog-title">
       <p class="idx">04 // BLOG</p>
-      <h2>Notes from the interpreter.</h2>
+      <h2 id="blog-title">Notes from the interpreter.</h2>
       <div class="cards">
-        <article class="card draft" style="grid-column: 1 / -1;">
+        <article class="card draft card-wide">
           <p class="tag">log · 000 <span class="badge">COMING SOON</span></p>
           <h3>First transmission incoming</h3>
           <p>I'll start writing about my Python learning journey, problems solved, and things built. First post dropping soon.</p>
@@ -207,25 +313,62 @@
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="section contact reveal">
+    <section id="contact" class="section contact reveal" aria-labelledby="contact-title">
       <p class="idx">05 // CONTACT</p>
-      <h2>Let's compile something together.</h2>
+      <h2 id="contact-title">Let's compile something together.</h2>
       <p class="lead">Open for internships, freelance, and weird Python experiments.</p>
-      <div class="cta">
-        <!-- EDIT: confirm your email spelling -->
-        <a class="btn btn-primary" href="mailto:zobayer255@gmail.com">zobayer255@gmail.com</a>
-        <a class="btn btn-ghost" href="https://github.com/zobayer255" target="_blank" rel="noopener">GitHub</a>
+
+      <div class="contact-grid">
+        <div>
+          <div class="cta">
+            <a class="btn btn-primary" href="mailto:zobayer255@gmail.com">zobayer255@gmail.com</a>
+            <button class="btn btn-ghost" id="copy-email" type="button" data-email="zobayer255@gmail.com">copy_email()</button>
+            <a class="btn btn-ghost" href="https://github.com/allzobayer" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <p id="copy-status" class="form-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <form id="contact-form" class="contact-form" action="mailto:zobayer255@gmail.com" method="post" enctype="text/plain">
+          <div class="field">
+            <label for="contact-name">Your name</label>
+            <input id="contact-name" name="name" type="text" autocomplete="name" required placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label for="contact-email">Your email</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field field-wide">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" rows="5" required placeholder="What would you like to build?"></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">send_message()</button>
+          <p class="form-note">This opens your email app — no data is stored on this site.</p>
+        </form>
       </div>
     </section>
   </main>
 
   <footer>
     <p>© <span id="y"></span> Abdullah All Zobayer · compiled with Python energy</p>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#about">About</a>
+      <a href="#stack">Stack</a>
+      <a href="#work">Work</a>
+      <a href="#blog">Blog</a>
+      <a href="#contact">Contact</a>
+      <a href="https://github.com/allzobayer" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
     <p class="tiny">AZ//OS interface</p>
   </footer>
 
-  <button id="to-top" class="to-top" aria-label="Back to top">↑</button>
+  <button id="to-top" class="to-top" type="button" aria-label="Back to top">↑</button>
 
+  <noscript>
+    <style>
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .typed-cursor, .scroll-down, .scroll-progress { display: none !important; }
+    </style>
+  </noscript>
   <script src="script.js"></script>
 </body>
 </html>
