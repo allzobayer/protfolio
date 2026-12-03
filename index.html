@@ -82,7 +82,10 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="bg-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
   <div class="bg-grid" aria-hidden="true"></div>
+  <div id="particles" class="particles" aria-hidden="true"></div>
+  <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
 
   <header class="nav" id="site-header">
@@ -114,7 +117,7 @@
       <div class="hero-copy">
         <p class="availability"><span aria-hidden="true"></span>Open to internships &amp; freelance</p>
         <p class="kicker">Hello, I&rsquo;m</p>
-        <h1 id="hero-title">Abdullah All <em>Zobayer</em></h1>
+        <h1 id="hero-title">Abdullah All <em class="gradient-text">Zobayer</em></h1>
 
         <p class="role-line">
           <span id="typed-text">Python Developer.</span><span class="typed-cursor" aria-hidden="true"></span>
@@ -424,7 +427,7 @@
   <noscript>
     <style>
       .reveal { opacity: 1 !important; transform: none !important; }
-      .typed-cursor, .scroll-down, .scroll-progress { display: none !important; }
+      .typed-cursor, .scroll-down, .scroll-progress, .particles, .cursor-glow { display: none !important; }
     </style>
   </noscript>
   <script src="script.js"></script>

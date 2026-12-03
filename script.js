@@ -69,6 +69,7 @@ const header = document.getElementById("site-header");
 const progress = document.getElementById("scroll-progress");
 const toTop = document.getElementById("to-top");
 const scrollDown = document.querySelector(".scroll-down");
+const bgGrid = document.querySelector(".bg-grid");
 let scrollTicking = false;
 
 function updateScrollUI() {
@@ -79,6 +80,10 @@ function updateScrollUI() {
   scrollDown?.classList.toggle("hide", y > 80);
   if (progress) {
     progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+  }
+  /* 8. Parallax grid: shift by a fraction of scroll, wrapped to the 56px pattern */
+  if (bgGrid && !prefersReducedMotion.matches) {
+    bgGrid.style.transform = `translateY(${-(y * 0.15 % 56)}px)`;
   }
   scrollTicking = false;
 }
@@ -203,7 +208,11 @@ if (typedEl) {
   }
 }
 
-/* ---------- SCROLL REVEAL ---------- */
+/* ---------- SCROLL REVEAL (7. staggered fade+slide) ---------- */
+document.querySelectorAll(".card, .stack-group, .roadmap li, .facts li").forEach((el, i) => {
+  el.classList.add("reveal", "reveal-item");
+  el.style.setProperty("--reveal-delay", `${(i % 3) * 90}ms`);
+});
 const revealElements = document.querySelectorAll(".reveal");
 
 if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
@@ -245,4 +254,107 @@ if ("IntersectionObserver" in window && observedSections.length) {
     { rootMargin: "-35% 0px -55% 0px" }
   );
   observedSections.forEach((section) => navObserver.observe(section));
+}
+
+/* ---------- 3D / ANIMATION EFFECTS ---------- */
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+const pointerEffectsOK = () =>
+  !prefersReducedMotion.matches && finePointer.matches && window.innerWidth > 900;
+
+/* 3. Particle stars (capped, decorative) */
+const particlesBox = document.getElementById("particles");
+if (particlesBox && !prefersReducedMotion.matches) {
+  const count = window.innerWidth <= 560 ? 18 : 42;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i += 1) {
+    const p = document.createElement("span");
+    const size = 1.5 + Math.random() * 2;
+    p.className = "particle";
+    p.style.width = `${size}px`;
+    p.style.height = `${size}px`;
+    p.style.left = `${Math.random() * 100}%`;
+    p.style.top = `${Math.random() * 100}%`;
+    p.style.setProperty("--tw-dur", `${3 + Math.random() * 4}s`);
+    p.style.setProperty("--tw-delay", `${Math.random() * 5}s`);
+    frag.appendChild(p);
+  }
+  particlesBox.appendChild(frag);
+}
+
+/* 1 + 5. Pointer tilt (terminal max 8deg, cards max 5deg), rAF-throttled */
+function addTilt(el, maxDeg) {
+  let raf = null;
+  el.addEventListener("pointermove", (event) => {
+    if (!pointerEffectsOK() || raf) return;
+    raf = window.requestAnimationFrame(() => {
+      raf = null;
+      const rect = el.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / rect.width;
+      const py = (event.clientY - rect.top) / rect.height;
+      el.style.setProperty("--ry", `${(px - 0.5) * 2 * maxDeg}deg`);
+      el.style.setProperty("--rx", `${(0.5 - py) * 2 * maxDeg}deg`);
+      el.style.setProperty("--mx", `${px * 100}%`);
+      el.style.setProperty("--my", `${py * 100}%`);
+      el.classList.add("tilting");
+    });
+  });
+  el.addEventListener("pointerleave", () => {
+    if (raf) window.cancelAnimationFrame(raf);
+    raf = null;
+    el.classList.remove("tilting");
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  });
+}
+const terminal = document.querySelector(".terminal");
+if (terminal) addTilt(terminal, 8);
+document.querySelectorAll(".card").forEach((card) => addTilt(card, 5));
+
+/* 9. Magnetic hero buttons */
+document.querySelectorAll(".hero .cta .btn").forEach((btn) => {
+  let raf = null;
+  btn.addEventListener("pointermove", (event) => {
+    if (!pointerEffectsOK() || raf) return;
+    raf = window.requestAnimationFrame(() => {
+      raf = null;
+      const rect = btn.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      btn.style.transform = `translate(${dx * 0.18}px, ${dy * 0.28 - 2}px)`;
+    });
+  });
+  btn.addEventListener("pointerleave", () => {
+    if (raf) window.cancelAnimationFrame(raf);
+    raf = null;
+    btn.style.transform = "";
+  });
+});
+
+/* 10. Cursor glow (desktop only, rAF-throttled) */
+const cursorGlow = document.getElementById("cursor-glow");
+if (cursorGlow) {
+  let raf = null;
+  let lastX = 0;
+  let lastY = 0;
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (!pointerEffectsOK()) {
+        cursorGlow.classList.remove("active");
+        return;
+      }
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = null;
+        cursorGlow.style.transform = `translate3d(${lastX - 170}px, ${lastY - 170}px, 0)`;
+        cursorGlow.classList.add("active");
+      });
+    },
+    { passive: true }
+  );
+  document.documentElement.addEventListener("pointerleave", () => {
+    cursorGlow.classList.remove("active");
+  });
 }
