@@ -330,42 +330,11 @@ if (cursorGlow) {
   });
 }
 
-/* ---------- BACKGROUND: STIPPLE-GRAIN SPHERE + LIGHT/DARK MODE ----------
+/* ---------- BACKGROUND: STIPPLE-GRAIN SPHERE (light only, no dark mode) ----------
    Replaces the old grid lines. Thousands of tiny dots form a huge,
-   soft-edged sphere whose density clouds slowly morph (jir-jir grain).
-   Light mode is the default; the toggle switches only the background
-   mode (colors invert so text stays readable; layout/content unchanged). */
+   soft-edged sphere whose density clouds slowly morph (jir-jir grain). */
 (function initGrainBackground() {
   const canvas = document.getElementById("bg-grain");
-  const toggle = document.getElementById("bg-mode-toggle");
-  const root = document.documentElement;
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-
-  function currentMode() {
-    return root.dataset.bgMode === "dark" ? "dark" : "light";
-  }
-  function syncToggle() {
-    const dark = currentMode() === "dark";
-    if (toggle) {
-      toggle.textContent = dark ? "LIGHT" : "DARK";
-      toggle.setAttribute("aria-pressed", String(dark));
-      toggle.setAttribute(
-        "aria-label",
-        dark ? "Switch background to light mode" : "Switch background to dark mode"
-      );
-    }
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#0d0d0d" : "#ffffff");
-  }
-  syncToggle();
-  toggle?.addEventListener("click", () => {
-    const next = currentMode() === "dark" ? "light" : "dark";
-    if (next === "dark") root.dataset.bgMode = "dark";
-    else delete root.dataset.bgMode;
-    try { localStorage.setItem("bg-mode", next); } catch (e) { /* ignore */ }
-    syncToggle();
-    draw(performance.now(), true);
-  });
-
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -423,7 +392,6 @@ if (cursorGlow) {
   function draw(now, force) {
     if (!width || !height) return;
     const t = now * 0.001;
-    const dark = currentMode() === "dark";
     ctx.clearRect(0, 0, width, height);
     /* Huge sphere, center left of middle, overfilling the viewport. */
     const cx = width * 0.3 + Math.sin(t * 0.07) * width * 0.015;
@@ -443,15 +411,9 @@ if (cursorGlow) {
       const dist2 = dx * dx + dy * dy;
       if (dist2 < 19600) alpha += (1 - Math.sqrt(dist2) / 140) * 0.35;
       if (alpha <= 0.015) continue;
-      if (p.teal) {
-        ctx.fillStyle = dark
-          ? `rgba(94, 234, 212, ${Math.min(alpha, 0.85)})`
-          : `rgba(15, 118, 110, ${Math.min(alpha, 0.8)})`;
-      } else {
-        ctx.fillStyle = dark
-          ? `rgba(235, 238, 242, ${Math.min(alpha, 0.9)})`
-          : `rgba(45, 55, 72, ${Math.min(alpha, 0.85)})`;
-      }
+      ctx.fillStyle = p.teal
+        ? `rgba(15, 118, 110, ${Math.min(alpha, 0.8)})`
+        : `rgba(45, 55, 72, ${Math.min(alpha, 0.85)})`;
       ctx.fillRect(px, py, p.size, p.size);
     }
     if (force) return;
