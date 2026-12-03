@@ -372,9 +372,9 @@ if (cursorGlow) {
       points.push({
         x, y, radius, angle,
         phase: rand() * Math.PI * 2,
-        size: rand() < 0.22 ? 3 : 2.1,
+        size: rand() < 0.22 ? 1.7 : 1.2,
         teal: rand() < 0.16,
-        baseAlpha: 0.55 + Math.min(density, 1.2) * 0.45,
+        baseAlpha: 0.3 + Math.min(density, 1.2) * 0.3,
       });
     }
   }
@@ -458,11 +458,11 @@ if (cursorGlow) {
       const persp = 1 + zr * 0.35;
       const px = zCx + xr * zScale * persp;
       const py = zCy - yr * zScale * persp;
-      const alpha = (0.28 + (zr + 0.6) * 0.4) * (0.8 + 0.2 * Math.sin(t * 2 + p.phase));
-      const size = 2.2 + (zr + 0.6) * 2;
+      const alpha = (0.14 + (zr + 0.6) * 0.22) * (0.8 + 0.2 * Math.sin(t * 2 + p.phase));
+      const size = 1.1 + (zr + 0.6) * 1.1;
       ctx.fillStyle = p.teal
-        ? `rgba(13, 148, 136, ${Math.min(alpha, 0.75)})`
-        : `rgba(30, 41, 59, ${Math.min(alpha, 0.7)})`;
+        ? `rgba(13, 148, 136, ${Math.min(alpha, 0.45)})`
+        : `rgba(30, 41, 59, ${Math.min(alpha, 0.42)})`;
       ctx.fillRect(px, py, size, size);
     }
     if (force) return;
