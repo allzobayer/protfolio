@@ -239,7 +239,7 @@ if (particlesBox && !prefersReducedMotion.matches) {
   const frag = document.createDocumentFragment();
   for (let i = 0; i < count; i += 1) {
     const p = document.createElement("span");
-    const size = 1.5 + Math.random() * 2;
+    const size = 0.8 + Math.random() * 1;
     p.className = "particle";
     p.style.width = `${size}px`;
     p.style.height = `${size}px`;
