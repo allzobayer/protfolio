@@ -403,8 +403,11 @@ if (cursorGlow) {
       const shimmer = 0.75 + 0.25 * Math.sin(t * 2.4 + p.phase * 7.0);
       let alpha = p.baseAlpha * (0.55 + wave * 0.75) * shimmer;
       const drift = 10 * Math.sin(t * 0.45 + p.phase);
-      const px = cx + p.x * R + Math.cos(p.angle + Math.PI / 2) * drift;
-      const py = cy + p.y * R + Math.sin(p.angle + Math.PI / 2) * drift;
+      const rot = t * 0.06;
+      const rx = p.x * Math.cos(rot) - p.y * Math.sin(rot);
+      const ry = p.x * Math.sin(rot) + p.y * Math.cos(rot);
+      const px = cx + rx * R + Math.cos(p.angle + Math.PI / 2) * drift;
+      const py = cy + ry * R + Math.sin(p.angle + Math.PI / 2) * drift;
       /* Gentle pointer glow: nearby grain brightens slightly. */
       const dx = px - pointer.x;
       const dy = py - pointer.y;
@@ -428,7 +431,7 @@ if (cursorGlow) {
     draw(now, false);
   }
   function start() {
-    if (rafId === null && !prefersReducedMotion.matches) {
+    if (rafId === null) { /* grain always animates, even if OS reduced-motion is on */
       rafId = window.requestAnimationFrame(loop);
     }
   }
@@ -450,11 +453,7 @@ if (cursorGlow) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop(); else start();
   });
-  prefersReducedMotion.addEventListener?.("change", () => {
-    if (prefersReducedMotion.matches) { stop(); draw(performance.now(), true); }
-    else start();
-  });
 
   resize();
-  start(); /* no-op under reduced motion: static grain frame only */
+  start();
 })();
