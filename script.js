@@ -371,9 +371,9 @@ if (cursorGlow) {
       points.push({
         x, y, radius, angle,
         phase: rand() * Math.PI * 2,
-        size: rand() < 0.12 ? 1.7 : 1.15,
-        teal: rand() < 0.09,
-        baseAlpha: 0.16 + Math.min(density, 1.2) * 0.34,
+        size: rand() < 0.18 ? 2.3 : 1.6,
+        teal: rand() < 0.16,
+        baseAlpha: 0.34 + Math.min(density, 1.2) * 0.5,
       });
     }
   }
@@ -399,10 +399,10 @@ if (cursorGlow) {
     const R = Math.max(width, height) * 0.58;
     for (const p of points) {
       /* Slow morph: density waves travel across the sphere. */
-      const wave = 0.5 + 0.5 * Math.sin(t * 0.45 + p.angle * 2.2 + p.radius * 5.5 + p.phase * 0.35);
+      const wave = 0.5 + 0.5 * Math.sin(t * 0.8 + p.angle * 2.2 + p.radius * 5.5 + p.phase * 0.35);
       const shimmer = 0.75 + 0.25 * Math.sin(t * 2.4 + p.phase * 7.0);
-      let alpha = p.baseAlpha * (0.35 + wave * 0.85) * shimmer;
-      const drift = 6 * Math.sin(t * 0.3 + p.phase);
+      let alpha = p.baseAlpha * (0.55 + wave * 0.75) * shimmer;
+      const drift = 10 * Math.sin(t * 0.45 + p.phase);
       const px = cx + p.x * R + Math.cos(p.angle + Math.PI / 2) * drift;
       const py = cy + p.y * R + Math.sin(p.angle + Math.PI / 2) * drift;
       /* Gentle pointer glow: nearby grain brightens slightly. */
