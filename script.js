@@ -132,7 +132,7 @@ copyEmailButton?.addEventListener("click", async () => {
 
   window.clearTimeout(copyResetTimer);
   copyResetTimer = window.setTimeout(() => {
-    copyEmailButton.textContent = "copy_email()";
+    copyEmailButton.textContent = "Copy Email";
     if (copyStatus) copyStatus.textContent = "";
   }, 2600);
 });

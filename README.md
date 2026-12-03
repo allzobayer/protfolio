@@ -8,11 +8,12 @@ https://allzobayer.github.io/protfolio/
 
 ## Sections
 
-- Hero with typing animation and terminal-style code window
+- Hero with name, role, availability badge, typing animation, and terminal-style code window
 - About and learning roadmap
-- Stack grouped by core, backend/data, and tools
-- Work projects
-- Blog
+- Services: what I can build for you
+- Stack grouped honestly as Confident vs Learning
+- Work projects (planned, labeled as such)
+- Blog (planned topics)
 - Contact with copy-email button and email form
 
 ## Tech stack
