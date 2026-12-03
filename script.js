@@ -354,7 +354,7 @@ if (cursorGlow) {
   function buildPoints() {
     seed = 123456789;
     points = [];
-    const target = width <= 560 ? 2600 : 5200;
+    const target = width <= 560 ? 3400 : 7200;
     let guard = target * 30;
     while (points.length < target && guard-- > 0) {
       /* Sample inside a unit disc. */
@@ -371,9 +371,9 @@ if (cursorGlow) {
       points.push({
         x, y, radius, angle,
         phase: rand() * Math.PI * 2,
-        size: rand() < 0.18 ? 2.3 : 1.6,
+        size: rand() < 0.22 ? 3 : 2.1,
         teal: rand() < 0.16,
-        baseAlpha: 0.34 + Math.min(density, 1.2) * 0.5,
+        baseAlpha: 0.55 + Math.min(density, 1.2) * 0.45,
       });
     }
   }
@@ -394,9 +394,9 @@ if (cursorGlow) {
     const t = now * 0.001;
     ctx.clearRect(0, 0, width, height);
     /* Huge sphere, center left of middle, overfilling the viewport. */
-    const cx = width * 0.3 + Math.sin(t * 0.07) * width * 0.015;
+    const cx = width * 0.38 + Math.sin(t * 0.07) * width * 0.015;
     const cy = height * 0.52 + Math.cos(t * 0.055) * height * 0.02;
-    const R = Math.max(width, height) * 0.58;
+    const R = Math.max(width, height) * 0.5;
     for (const p of points) {
       /* Slow morph: density waves travel across the sphere. */
       const wave = 0.5 + 0.5 * Math.sin(t * 0.8 + p.angle * 2.2 + p.radius * 5.5 + p.phase * 0.35);
