@@ -342,7 +342,6 @@ if (cursorGlow) {
   let width = 0;
   let height = 0;
   let points = [];
-  let zPoints = [];
   const pointer = { x: -9999, y: -9999 };
 
   /* Deterministic pseudo-random so the grain structure is stable. */
@@ -379,26 +378,6 @@ if (cursorGlow) {
     }
   }
 
-  /* 3D letter Z (Zobayer) made of grain dots, extruded in depth. */
-  function buildZPoints() {
-    zPoints = [];
-    const step = width <= 560 ? 0.07 : 0.05;
-    for (let x = -1; x <= 1; x += step) {
-      for (let y = -1; y <= 1; y += step) {
-        const inZ = y > 0.68 || y < -0.68 || Math.abs(y - 0.8 * x) < 0.2;
-        if (!inZ) continue;
-        for (const depth of [-0.22, -0.11, 0, 0.11, 0.22]) {
-          zPoints.push({
-            x: x + (rand() - 0.5) * 0.03,
-            y: y + (rand() - 0.5) * 0.03,
-            depth,
-            teal: rand() < 0.45,
-            phase: rand() * Math.PI * 2,
-          });
-        }
-      }
-    }
-  }
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -408,7 +387,6 @@ if (cursorGlow) {
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     buildPoints();
-    buildZPoints();
     draw(performance.now(), true);
   }
 
@@ -443,28 +421,6 @@ if (cursorGlow) {
       ctx.fillRect(px, py, p.size, p.size);
     }
 
-    /* Rotating 3D Z behind all content, like Earth spinning in place. */
-    const zCx = width <= 560 ? width * 0.5 : width * 0.78;
-    const zCy = height * 0.46 + Math.sin(t * 0.5) * 10;
-    const zScale = Math.min(width, height) * (width <= 560 ? 0.3 : 0.4);
-    const theta = t * 0.45;
-    const cosT = Math.cos(theta);
-    const sinT = Math.sin(theta);
-    const tilt = 0.18;
-    for (const p of zPoints) {
-      const xr = p.x * cosT + p.depth * sinT;
-      const zr = -p.x * sinT + p.depth * cosT;
-      const yr = p.y * Math.cos(tilt) - zr * Math.sin(tilt);
-      const persp = 1 + zr * 0.35;
-      const px = zCx + xr * zScale * persp;
-      const py = zCy - yr * zScale * persp;
-      const alpha = (0.07 + (zr + 0.6) * 0.13) * (0.8 + 0.2 * Math.sin(t * 2 + p.phase));
-      const size = 0.7 + (zr + 0.6) * 0.7;
-      ctx.fillStyle = p.teal
-        ? `rgba(13, 148, 136, ${Math.min(alpha, 0.28)})`
-        : `rgba(30, 41, 59, ${Math.min(alpha, 0.26)})`;
-      ctx.fillRect(px, py, size, size);
-    }
     if (force) return;
   }
 
