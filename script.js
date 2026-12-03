@@ -444,9 +444,9 @@ if (cursorGlow) {
     }
 
     /* Rotating 3D Z behind all content, like Earth spinning in place. */
-    const zCx = width <= 560 ? width * 0.5 : width * 0.7;
-    const zCy = height * 0.5 + Math.sin(t * 0.5) * 10;
-    const zScale = Math.min(width, height) * (width <= 560 ? 0.3 : 0.34);
+    const zCx = width <= 560 ? width * 0.5 : width * 0.78;
+    const zCy = height * 0.46 + Math.sin(t * 0.5) * 10;
+    const zScale = Math.min(width, height) * (width <= 560 ? 0.3 : 0.4);
     const theta = t * 0.45;
     const cosT = Math.cos(theta);
     const sinT = Math.sin(theta);
@@ -458,11 +458,11 @@ if (cursorGlow) {
       const persp = 1 + zr * 0.35;
       const px = zCx + xr * zScale * persp;
       const py = zCy - yr * zScale * persp;
-      const alpha = (0.16 + (zr + 0.6) * 0.28) * (0.8 + 0.2 * Math.sin(t * 2 + p.phase));
-      const size = 1.6 + (zr + 0.6) * 1.6;
+      const alpha = (0.28 + (zr + 0.6) * 0.4) * (0.8 + 0.2 * Math.sin(t * 2 + p.phase));
+      const size = 2.2 + (zr + 0.6) * 2;
       ctx.fillStyle = p.teal
-        ? `rgba(13, 148, 136, ${Math.min(alpha, 0.55)})`
-        : `rgba(30, 41, 59, ${Math.min(alpha, 0.5)})`;
+        ? `rgba(13, 148, 136, ${Math.min(alpha, 0.75)})`
+        : `rgba(30, 41, 59, ${Math.min(alpha, 0.7)})`;
       ctx.fillRect(px, py, size, size);
     }
     if (force) return;
