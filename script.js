@@ -1,34 +1,10 @@
 "use strict";
 
-const root = document.documentElement;
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ---------- FOOTER YEAR ---------- */
 const yearElement = document.getElementById("y");
 if (yearElement) yearElement.textContent = new Date().getFullYear();
-
-/* ---------- THEME TOGGLE ---------- */
-const themeToggle = document.getElementById("theme-toggle");
-const themeColor = document.getElementById("theme-color");
-
-function syncThemeUI() {
-  const isLight = root.getAttribute("data-theme") === "light";
-  themeToggle?.setAttribute("aria-pressed", String(isLight));
-  themeToggle?.setAttribute(
-    "aria-label",
-    isLight ? "Switch to dark theme" : "Switch to light theme"
-  );
-  themeColor?.setAttribute("content", isLight ? "#f4f7fa" : "#0b1220");
-}
-
-syncThemeUI();
-
-themeToggle?.addEventListener("click", () => {
-  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  root.setAttribute("data-theme", next);
-  try { localStorage.setItem("theme", next); } catch (e) {}
-  syncThemeUI();
-});
 
 /* ---------- MOBILE MENU ---------- */
 const navToggle = document.getElementById("nav-toggle");

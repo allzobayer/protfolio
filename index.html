@@ -4,18 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <script>
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem("theme"); } catch (e) {}
-      if (t !== "dark" && t !== "light") {
-        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
-          ? "light"
-          : "dark";
-      }
-      document.documentElement.setAttribute("data-theme", t);
-    })();
-  </script>
 
   <title>Abdullah All Zobayer | Python Developer</title>
   <meta name="description" content="Abdullah All Zobayer is a Python developer building backend, automation, data and API projects. Open to internships and freelance Python work." />
@@ -23,8 +11,8 @@
   <meta name="author" content="Abdullah All Zobayer" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <meta name="color-scheme" content="dark light" />
-  <meta id="theme-color" name="theme-color" content="#0b1220" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#ffffff" />
 
   <link rel="canonical" href="https://allzobayer.github.io/protfolio/" />
   <meta property="og:type" content="website" />
@@ -104,9 +92,6 @@
       <a href="#contact">Contact</a>
     </nav>
 
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Toggle theme">
-      <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-    </button>
 
     <div class="status" aria-label="Status: online"><i aria-hidden="true"></i> ONLINE</div>
   </header>
