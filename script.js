@@ -354,19 +354,20 @@ if (cursorGlow) {
   function buildPoints() {
     seed = 123456789;
     points = [];
-    const target = width <= 560 ? 3400 : 7200;
+    const target = width <= 560 ? 4200 : 9000;
     for (let i = 0; i < target; i += 1) {
-      /* Accretion-disc reference: dense inner ring, sparse outer swirl. */
-      const u = rand();
-      const radius = 0.07 + Math.pow(u, 1.35) * 1.35;
-      const density = Math.exp(-Math.pow((radius - 0.28) / 0.22, 2)) + 0.35 * Math.exp(-radius * 1.4);
+      /* Purple spiral galaxy: 3 arms winding out from center. */
+      const u = Math.pow(rand(), 0.75);
+      const radius = 0.03 + u * 1.35;
+      const arm = Math.floor(rand() * 3) * (Math.PI * 2 / 3);
+      const spread = (rand() - 0.5) * (0.12 + u * 0.55);
+      const density = Math.exp(-u * 1.6);
       points.push({
         radius,
-        angle: rand() * Math.PI * 2,
+        angle: arm + radius * 3.6 + spread,
         phase: rand() * Math.PI * 2,
-        size: rand() < 0.22 ? 1.1 : 0.8,
-        teal: rand() < 0.16,
-        baseAlpha: 0.1 + Math.min(density, 1.2) * 0.2,
+        size: rand() < 0.18 ? 1.3 : 0.85,
+        baseAlpha: 0.12 + density * 0.28,
       });
     }
   }
@@ -391,14 +392,14 @@ if (cursorGlow) {
     const cx = width * 0.5;
     const cy = height * 0.5;
     const Rx = Math.max(width, height) * 0.85;
-    const Ry = Rx * 0.45;
+    const Ry = Rx * 0.72;
     const tilt = -0.32;
     const cosTilt = Math.cos(tilt);
     const sinTilt = Math.sin(tilt);
     const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(width, height) * 0.09);
-    core.addColorStop(0, "rgba(15, 23, 42, 0.55)");
-    core.addColorStop(0.55, "rgba(217, 119, 6, 0.28)");
-    core.addColorStop(1, "rgba(217, 119, 6, 0)");
+    core.addColorStop(0, "rgba(243, 232, 255, 0.9)");
+    core.addColorStop(0.55, "rgba(168, 85, 247, 0.35)");
+    core.addColorStop(1, "rgba(168, 85, 247, 0)");
     ctx.fillStyle = core;
     ctx.beginPath();
     ctx.arc(cx, cy, Math.min(width, height) * 0.09, 0, Math.PI * 2);
@@ -418,15 +419,12 @@ if (cursorGlow) {
       const dist2 = dx * dx + dy * dy;
       if (dist2 < 19600) alpha += (1 - Math.sqrt(dist2) / 140) * 0.2;
       if (alpha <= 0.015) continue;
-      /* Reference-pic colors: hot inner ring, red mid, dark outer swirl. */
       const r = p.radius;
-      ctx.fillStyle = r < 0.22
-        ? `rgba(217, 119, 6, ${Math.min(alpha * 1.5, 0.55)})`
-        : r < 0.42
-          ? `rgba(220, 38, 38, ${Math.min(alpha * 1.3, 0.45)})`
-          : r < 0.75
-            ? `rgba(124, 58, 237, ${Math.min(alpha, 0.32)})`
-            : `rgba(69, 52, 40, ${Math.min(alpha, 0.3)})`;
+      ctx.fillStyle = r < 0.18
+        ? `rgba(168, 85, 247, ${Math.min(alpha * 1.6, 0.6)})`
+        : r < 0.55
+          ? `rgba(147, 51, 234, ${Math.min(alpha * 1.35, 0.5)})`
+          : `rgba(109, 40, 217, ${Math.min(alpha, 0.38)})`;
       ctx.fillRect(px, py, p.size, p.size);
     }
     if (force) return;
