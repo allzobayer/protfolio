@@ -395,6 +395,14 @@ if (cursorGlow) {
     const tilt = -0.32;
     const cosTilt = Math.cos(tilt);
     const sinTilt = Math.sin(tilt);
+    const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(width, height) * 0.09);
+    core.addColorStop(0, "rgba(15, 23, 42, 0.55)");
+    core.addColorStop(0.55, "rgba(217, 119, 6, 0.28)");
+    core.addColorStop(1, "rgba(217, 119, 6, 0)");
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.min(width, height) * 0.09, 0, Math.PI * 2);
+    ctx.fill();
     for (const p of points) {
       /* Inner dots orbit faster than outer dots, like a real disc. */
       const speed = 0.35 / (0.25 + p.radius);
@@ -410,9 +418,15 @@ if (cursorGlow) {
       const dist2 = dx * dx + dy * dy;
       if (dist2 < 19600) alpha += (1 - Math.sqrt(dist2) / 140) * 0.2;
       if (alpha <= 0.015) continue;
-      ctx.fillStyle = p.teal
-        ? `rgba(15, 118, 110, ${Math.min(alpha, 0.4)})`
-        : `rgba(45, 55, 72, ${Math.min(alpha, 0.3)})`;
+      /* Reference-pic colors: hot inner ring, red mid, dark outer swirl. */
+      const r = p.radius;
+      ctx.fillStyle = r < 0.22
+        ? `rgba(217, 119, 6, ${Math.min(alpha * 1.5, 0.55)})`
+        : r < 0.42
+          ? `rgba(220, 38, 38, ${Math.min(alpha * 1.3, 0.45)})`
+          : r < 0.75
+            ? `rgba(124, 58, 237, ${Math.min(alpha, 0.32)})`
+            : `rgba(69, 52, 40, ${Math.min(alpha, 0.3)})`;
       ctx.fillRect(px, py, p.size, p.size);
     }
     if (force) return;
