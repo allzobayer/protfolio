@@ -355,25 +355,18 @@ if (cursorGlow) {
     seed = 123456789;
     points = [];
     const target = width <= 560 ? 3400 : 7200;
-    let guard = target * 30;
-    while (points.length < target && guard-- > 0) {
-      /* Sample inside a unit disc. */
-      const angle = rand() * Math.PI * 2;
-      const radius = Math.sqrt(rand());
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      /* Density: feathered rim band + lower-center cloud + sparse core. */
-      const rim = Math.exp(-Math.pow((radius - 0.88) / 0.16, 2));
-      const lowerCloud = Math.exp(-Math.pow((y - 0.35) / 0.38, 2)) * (1 - radius * 0.55);
-      const upperRight = Math.exp(-Math.pow((x - 0.45) / 0.5, 2) - Math.pow((y + 0.45) / 0.45, 2));
-      const density = 0.08 + rim * 0.75 + lowerCloud * 0.55 + upperRight * 0.45;
-      if (rand() > density) continue;
+    for (let i = 0; i < target; i += 1) {
+      /* Accretion-disc reference: dense inner ring, sparse outer swirl. */
+      const u = rand();
+      const radius = 0.07 + Math.pow(u, 1.6) * 1.08;
+      const density = Math.exp(-Math.pow((radius - 0.28) / 0.22, 2)) + 0.35 * Math.exp(-radius * 1.4);
       points.push({
-        x, y, radius, angle,
+        radius,
+        angle: rand() * Math.PI * 2,
         phase: rand() * Math.PI * 2,
         size: rand() < 0.22 ? 1.1 : 0.8,
         teal: rand() < 0.16,
-        baseAlpha: 0.16 + Math.min(density, 1.2) * 0.18,
+        baseAlpha: 0.1 + Math.min(density, 1.2) * 0.2,
       });
     }
   }
@@ -394,33 +387,34 @@ if (cursorGlow) {
     if (!width || !height) return;
     const t = now * 0.001;
     ctx.clearRect(0, 0, width, height);
-    /* Huge sphere, center left of middle, overfilling the viewport. */
-    const cx = width * 0.38 + Math.sin(t * 0.07) * width * 0.015;
-    const cy = height * 0.52 + Math.cos(t * 0.055) * height * 0.02;
-    const R = Math.max(width, height) * 0.5;
+    /* Disc center = screen center, tilted like the reference image. */
+    const cx = width * 0.5;
+    const cy = height * 0.5;
+    const Rx = Math.max(width, height) * 0.62;
+    const Ry = Rx * 0.38;
+    const tilt = -0.32;
+    const cosTilt = Math.cos(tilt);
+    const sinTilt = Math.sin(tilt);
     for (const p of points) {
-      /* Slow morph: density waves travel across the sphere. */
-      const wave = 0.5 + 0.5 * Math.sin(t * 0.8 + p.angle * 2.2 + p.radius * 5.5 + p.phase * 0.35);
+      /* Inner dots orbit faster than outer dots, like a real disc. */
+      const speed = 0.35 / (0.25 + p.radius);
+      const a = p.angle + t * speed * 0.35;
+      const ex = Math.cos(a) * p.radius * Rx;
+      const ey = Math.sin(a) * p.radius * Ry;
+      const px = cx + ex * cosTilt - ey * sinTilt;
+      const py = cy + ex * sinTilt + ey * cosTilt;
       const shimmer = 0.75 + 0.25 * Math.sin(t * 2.4 + p.phase * 7.0);
-      let alpha = p.baseAlpha * (0.55 + wave * 0.75) * shimmer;
-      const drift = 10 * Math.sin(t * 0.45 + p.phase);
-      const rot = t * 0.06;
-      const rx = p.x * Math.cos(rot) - p.y * Math.sin(rot);
-      const ry = p.x * Math.sin(rot) + p.y * Math.cos(rot);
-      const px = cx + rx * R + Math.cos(p.angle + Math.PI / 2) * drift;
-      const py = cy + ry * R + Math.sin(p.angle + Math.PI / 2) * drift;
-      /* Gentle pointer glow: nearby grain brightens slightly. */
+      let alpha = p.baseAlpha * shimmer;
       const dx = px - pointer.x;
       const dy = py - pointer.y;
       const dist2 = dx * dx + dy * dy;
-      if (dist2 < 19600) alpha += (1 - Math.sqrt(dist2) / 140) * 0.35;
+      if (dist2 < 19600) alpha += (1 - Math.sqrt(dist2) / 140) * 0.2;
       if (alpha <= 0.015) continue;
       ctx.fillStyle = p.teal
         ? `rgba(15, 118, 110, ${Math.min(alpha, 0.4)})`
-        : `rgba(45, 55, 72, ${Math.min(alpha, 0.26)})`;
+        : `rgba(45, 55, 72, ${Math.min(alpha, 0.3)})`;
       ctx.fillRect(px, py, p.size, p.size);
     }
-
     if (force) return;
   }
 
