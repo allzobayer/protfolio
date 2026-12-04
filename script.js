@@ -404,6 +404,27 @@ if (cursorGlow) {
     ctx.beginPath();
     ctx.arc(cx, cy, Math.min(width, height) * 0.09, 0, Math.PI * 2);
     ctx.fill();
+    /* Glowing spiral arm streaks like the reference design. */
+    ctx.save();
+    ctx.shadowColor = "rgba(168, 85, 247, 0.8)";
+    ctx.shadowBlur = 12;
+    for (let arm = 0; arm < 3; arm += 1) {
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i += 1) {
+        const u = i / 140;
+        const radius = 0.03 + u * 1.3;
+        const a = arm * (Math.PI * 2 / 3) + radius * 3.6 + t * 0.12;
+        const ex = Math.cos(a) * radius * Rx;
+        const ey = Math.sin(a) * radius * Ry;
+        const px = cx + ex * cosTilt - ey * sinTilt;
+        const py = cy + ex * sinTilt + ey * cosTilt;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "rgba(168, 85, 247, 0.28)";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+    ctx.restore();
     for (const p of points) {
       /* Inner dots orbit faster than outer dots, like a real disc. */
       const speed = 0.35 / (0.25 + p.radius);
