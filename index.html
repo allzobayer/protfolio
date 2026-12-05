@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=20261204-nobg" />
+    <link rel="stylesheet" href="style.css?v=20261205-tree1" />
 
   <script type="application/ld+json">
   {
@@ -122,6 +122,17 @@
           <li><span>mode</span> Learning by building</li>
         </ul>
       </div>
+
+      <aside class="tree-panel" aria-label="Interactive 3D model of an old tree">
+        <div id="tree-stage" class="tree-stage" data-tree-state="loading" role="img" aria-label="Realistic Old Tree, interactive 3D model. Drag to rotate, scroll or pinch to zoom.">
+          <div id="tree-loader" class="tree-loader" aria-live="polite">
+            <p class="tree-loader-title">Loading 3D tree&hellip; <span id="tree-progress-text">0%</span></p>
+            <div class="tree-track" aria-hidden="true"><div id="tree-progress-fill" class="tree-fill"></div></div>
+          </div>
+          <p id="tree-fallback" class="tree-fallback" hidden>The 3D tree could not be shown on this device.</p>
+        </div>
+        <p class="tree-caption"><span>Realistic Old Tree &middot; 3D</span> Drag to rotate &middot; scroll / pinch to zoom</p>
+      </aside>
 
       <aside class="terminal" aria-label="Python code snippet introducing Abdullah All Zobayer">
         <div class="term-bar" aria-hidden="true">
@@ -411,6 +422,8 @@
       .typed-cursor, .scroll-down, .scroll-progress { display: none !important; }
     </style>
   </noscript>
-  <script src="script.js?v=20261204-nobg"></script>
+  <script defer src="script.js?v=20261205-tree1"></script>
+  <script defer src="three.min.js?v=20261205-tree1"></script>
+  <script defer src="tree.js?v=20261205-tree1"></script>
 </body>
 </html>
