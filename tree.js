@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree4
+/* fullscreen-tree 20261205-tree5
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -33,7 +33,7 @@
 
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
-  camera.position.set(10, 6, 14);
+  camera.position.set(10, 1, 14);
   try {
     var pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
@@ -117,7 +117,7 @@
     if (!fit) return;
     var dist = fitDistance();
     var dir = camera.position.clone().sub(controls.target);
-    if (dir.lengthSq() < 0.001) dir.set(0.85, 0.32, 1.2);
+    if (dir.lengthSq() < 0.001) dir.set(0.85, 0.06, 1.2);
     dir.normalize();
     controls.target.copy(fit.center);
     camera.position.copy(fit.center).addScaledVector(dir, dist);
@@ -334,7 +334,11 @@
       radial: radial,
       radius: box.getBoundingSphere(new THREE.Sphere()).radius
     };
-    camera.position.copy(fit.center).add(new THREE.Vector3(0.85, 0.32, 1.2).normalize().multiplyScalar(20));
+    /* Default view: mid-range / eye-level with the tree's middle
+       (not from above), so the middle branches where hanging
+       boards will go are clearly visible. Visitors can still
+       drag/scroll to view the top and sides themselves. */
+    camera.position.copy(fit.center).add(new THREE.Vector3(0.85, 0.06, 1.2).normalize().multiplyScalar(20));
     controls.target.copy(fit.center);
     applyFit();
     keyLight.target.position.copy(fit.center);
@@ -391,7 +395,7 @@
   for (var pi = 0; pi < PARTS; pi++) {
     (function (idx) {
       var xhr = new XMLHttpRequest();
-      xhr.open("GET", "tree-part-" + idx + ".txt?v=20261205-tree4", true);
+      xhr.open("GET", "tree-part-" + idx + ".txt?v=20261205-tree5", true);
       xhr.onprogress = function (e) {
         partLoaded[idx] = e.loaded;
         if (e.lengthComputable) partTotal[idx] = e.total;
