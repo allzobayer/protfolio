@@ -41,3 +41,5 @@ Then visit `http://localhost:8000`.
 ## Keywords
 
 Abdullah All Zobayer, allzobayer, Python developer, Python portfolio, backend developer, automation, FastAPI, REST APIs, Pandas, SQL.
+
+© 2026 Abdullah All Zobayer. All rights reserved.
