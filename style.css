@@ -16,3 +16,6 @@ body{background:linear-gradient(180deg,#dcebf5 0%,#eef3f1 55%,#f6efe7 100%);font
 /* Day meadow skybox fallback + readable name over grass/sky */
 body{background:linear-gradient(180deg,#57b6f2 0%,#a8dcf7 52%,#8fd45e 100%)}
 .identity{text-shadow:0 1px 10px rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.65)}
+/* SEO learner subtitle fit on small phones */
+.identity{max-width:calc(100vw - 40px)}
+.identity p{font-size:clamp(10px,2.9vw,14px)}
