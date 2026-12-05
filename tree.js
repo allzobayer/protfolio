@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree13
+/* fullscreen-tree 20261205-day1 (tree13 + Day meadow skybox)
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -56,6 +56,45 @@
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
+
+  /* Day environment (added on top; tree/leaves/camera/controls
+     above and below are untouched): meadow skybox panorama so the
+     full 360 degrees around the tree is covered when rotating.
+     Sky-blue fallback shows while it loads or if it fails. */
+  scene.background = new THREE.Color(0x8fd0f7);
+  /* Seamless panorama sphere from the four side panels (sky
+     above, meadow/hills below; plain sky-blue at the very top,
+     no Top panel image) so rotating shows no cubemap corners. */
+  try {
+    var panoTex = new THREE.TextureLoader().load((window.DAY_SKYBOX || {}).panorama);
+    panoTex.encoding = THREE.sRGBEncoding;
+    var panoSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(90, 48, 32),
+      new THREE.MeshBasicMaterial({ map: panoTex, side: THREE.BackSide, fog: false, toneMapped: false })
+    );
+    panoSphere.rotation.y = Math.PI * 0.75 + 0.45;
+    scene.add(panoSphere);
+  } catch (e) { /* keep sky-blue fallback */ }
+  /* Real meadow ground under the tree (bottom panel texture,
+     tiled) so the roots sit on the math and the tree shadow
+     falls on it; light fog blends the meadow edge into the
+     skybox horizon. Existing shadow catcher stays on top. */
+  scene.fog = new THREE.Fog(0xcfe8f7, 55, 140);
+  try {
+    var meadowTex = new THREE.TextureLoader().load((window.DAY_SKYBOX || {}).bottom);
+    meadowTex.encoding = THREE.sRGBEncoding;
+    meadowTex.wrapS = meadowTex.wrapT = THREE.MirroredRepeatWrapping;
+    meadowTex.repeat.set(9, 9);
+    meadowTex.anisotropy = 4;
+    var meadow = new THREE.Mesh(
+      new THREE.CircleGeometry(46, 48),
+      new THREE.MeshStandardMaterial({ map: meadowTex, color: 0x93cf6e, roughness: 1, metalness: 0, envMapIntensity: 0 })
+    );
+    meadow.rotation.x = -Math.PI / 2;
+    meadow.position.y = -0.03;
+    meadow.receiveShadow = true;
+    scene.add(meadow);
+  } catch (e) { /* skybox meadow still shows */ }
 
   /* Wheel controls (mouse + laptop trackpad), registered before
      OrbitControls so its own wheel zoom never double-applies:
