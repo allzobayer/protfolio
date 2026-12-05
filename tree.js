@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree5
+/* fullscreen-tree 20261205-tree6
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -68,6 +68,7 @@
   renderer.domElement.addEventListener("wheel", function (ev) {
     ev.preventDefault();
     ev.stopImmediatePropagation();
+    cancelIntro();
     if (!controls) return;
     var unit = ev.deltaMode === 1 ? 16 : (ev.deltaMode === 2 ? window.innerHeight : 1);
     var dx = ev.deltaX * unit, dy = ev.deltaY * unit;
@@ -101,7 +102,14 @@
   controls.maxPolarAngle = Math.PI * 0.55;
   controls.minPolarAngle = Math.PI * 0.12;
   var interacted = false;
-  controls.addEventListener("start", function () { interacted = true; controls.autoRotate = false; });
+  /* Intro dolly: start a little farther out, ease slowly into the
+     default mid-range view, then stop. Any user interaction
+     cancels it immediately; reduced motion skips it entirely. */
+  var intro = null;
+  function cancelIntro() { intro = null; }
+  renderer.domElement.addEventListener("pointerdown", cancelIntro);
+  renderer.domElement.addEventListener("touchstart", cancelIntro, { passive: true });
+  controls.addEventListener("start", function () { cancelIntro(); interacted = true; controls.autoRotate = false; });
   controls.addEventListener("end", function () { controls.autoRotate = !reducedMotion; });
 
   var fit = null; /* {center, size, radial, radius} */
@@ -117,7 +125,7 @@
     if (!fit) return;
     var dist = fitDistance();
     var dir = camera.position.clone().sub(controls.target);
-    if (dir.lengthSq() < 0.001) dir.set(0.85, 0.06, 1.2);
+    if (dir.lengthSq() < 0.001) dir.set(0.85, -0.12, 1.2);
     dir.normalize();
     controls.target.copy(fit.center);
     camera.position.copy(fit.center).addScaledVector(dir, dist);
@@ -133,7 +141,11 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
-    if (fit && !interacted) applyFit();
+    if (fit && intro) {
+      /* Keep the intro running toward the new fit distance. */
+      intro.to = fitDistance();
+      intro.from = intro.to * 1.35;
+    } else if (fit && !interacted) applyFit();
   }
   resize();
   window.addEventListener("resize", resize);
@@ -334,13 +346,19 @@
       radial: radial,
       radius: box.getBoundingSphere(new THREE.Sphere()).radius
     };
-    /* Default view: mid-range / eye-level with the tree's middle
-       (not from above), so the middle branches where hanging
-       boards will go are clearly visible. Visitors can still
-       drag/scroll to view the top and sides themselves. */
-    camera.position.copy(fit.center).add(new THREE.Vector3(0.85, 0.06, 1.2).normalize().multiplyScalar(20));
+    /* Default view: mid-range with a slight low angle (not from
+       above), so the tree feels cinematic and the middle branches
+       where hanging boards will go are clearly visible. Visitors
+       can still drag/scroll to view the top and sides themselves. */
+    camera.position.copy(fit.center).add(new THREE.Vector3(0.85, -0.12, 1.2).normalize().multiplyScalar(20));
     controls.target.copy(fit.center);
     applyFit();
+    if (!reducedMotion && !interacted) {
+      var endDist = camera.position.distanceTo(controls.target);
+      intro = { start: performance.now(), duration: 2800, from: endDist * 1.35, to: endDist };
+      var dirNow = camera.position.clone().sub(controls.target).normalize();
+      camera.position.copy(controls.target).addScaledVector(dirNow, intro.from);
+    }
     keyLight.target.position.copy(fit.center);
     scene.add(keyLight.target);
     var s = fit.radius * 1.5;
@@ -419,6 +437,17 @@
   function tick() {
     requestAnimationFrame(tick);
     if (document.hidden) return;
+    if (intro) {
+      var t = Math.min(1, (performance.now() - intro.start) / intro.duration);
+      var eased = 1 - Math.pow(1 - t, 3);
+      var dist = intro.from + (intro.to - intro.from) * eased;
+      var offset = camera.position.clone().sub(controls.target);
+      if (offset.lengthSq() > 0.001) {
+        offset.setLength(dist);
+        camera.position.copy(controls.target).add(offset);
+      }
+      if (t >= 1) intro = null;
+    }
     controls.update();
     renderer.render(scene, camera);
   }

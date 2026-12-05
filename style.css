@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree4 */
+/* fullscreen-tree 20261205-tree6 */
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{background:linear-gradient(180deg,#dcebf5 0%,#eef3f1 55%,#f6efe7 100%);font-family:system-ui,sans-serif}
@@ -10,3 +10,6 @@ body{background:linear-gradient(180deg,#dcebf5 0%,#eef3f1 55%,#f6efe7 100%);font
 .loader-track{display:block;width:140px;height:3px;background:rgba(91,74,82,.18);border-radius:99px;overflow:hidden}
 #tree-progress-fill{display:block;height:100%;width:0;background:#e87aa5;transition:width .2s}
 #tree-fallback,.noscript{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:90vw;text-align:center;color:#5b4a52}
+.identity{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:2;pointer-events:none;color:#43303a;text-shadow:0 1px 10px rgba(255,255,255,.75)}
+.identity h1{margin:0;font-size:clamp(17px,2.2vw,23px);font-weight:650;letter-spacing:.01em;line-height:1.2}
+.identity p{margin:3px 0 0;font-size:clamp(12px,1.4vw,14px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#7a5566}
