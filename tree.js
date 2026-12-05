@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree12
+/* fullscreen-tree 20261205-tree13
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -512,6 +512,119 @@
     headInst.castShadow = false;
     headInst.receiveShadow = false;
     scene.add(headInst);
+    /* Extra gap branches (added on top; everything above is
+       untouched): visible curved, tapered, bark-coloured
+       branches grow from the upper trunk into the empty gaps
+       seen from above, each forking into two twigs, with
+       noticeably larger, denser blossom along them so the
+       crown/head gaps clearly fill. Counts are exact:
+       13 branches x (52 main + 2 x 18 twig) = 1144 points
+       desktop; 13 x (30 + 2 x 11) = 676 points mobile.
+       Tips stay inside the existing fit bounds, so framing,
+       camera and speed do not change. */
+    var gapPoints = [];
+    var barkMat = new THREE.MeshStandardMaterial({
+      color: 0x71684c, roughness: 0.96, metalness: 0
+    });
+    function taperedBranch(curve, radius) {
+      var tubeGeo = new THREE.TubeGeometry(curve, 22, radius, 7, false);
+      var tPos = tubeGeo.attributes.position;
+      var tUv = tubeGeo.attributes.uv;
+      var cPt = new THREE.Vector3(), vPt = new THREE.Vector3();
+      for (var vi = 0; vi < tPos.count; vi++) {
+        var tt = tUv.getX(vi);
+        curve.getPointAt(tt, cPt);
+        vPt.fromBufferAttribute(tPos, vi);
+        vPt.sub(cPt).multiplyScalar(1 - tt * 0.78).add(cPt);
+        tPos.setXYZ(vi, vPt.x, vPt.y, vPt.z);
+      }
+      tubeGeo.computeVertexNormals();
+      var branchMesh = new THREE.Mesh(tubeGeo, barkMat);
+      branchMesh.castShadow = true;
+      branchMesh.receiveShadow = true;
+      scene.add(branchMesh);
+    }
+    function gapBlossomAlong(curve, count, tStart, spread, sizeMul) {
+      var pt = new THREE.Vector3();
+      for (var i = 0; i < count; i++) {
+        var t = tStart + (1 - tStart) * Math.pow(rand(), 0.7);
+        curve.getPointAt(t, pt);
+        var jitter = spread * (0.35 + t * 0.75);
+        gapPoints.push({
+          x: pt.x + (rand() - 0.5) * 2 * jitter,
+          y: Math.min(pt.y + (rand() - 0.5) * 2 * jitter * 0.75, box.max.y + 0.18),
+          z: pt.z + (rand() - 0.5) * 2 * jitter,
+          s: sizeMul * (0.9 + t * 0.4)
+        });
+      }
+    }
+    var gapBranchCount = 13;
+    for (var gi = 0; gi < gapBranchCount; gi++) {
+      var gCentral = gi < 3;
+      var gAng = gCentral
+        ? gi * (Math.PI * 2 / 3) + 0.5 + (rand() - 0.5) * 0.4
+        : ((gi - 3) / (gapBranchCount - 3)) * Math.PI * 2 + 0.26 + (rand() - 0.5) * 0.35;
+      var gDirX = Math.cos(gAng), gDirZ = Math.sin(gAng);
+      var gReach = gCentral ? 1.3 + rand() * 0.9 : 3.0 + rand() * 1.5;
+      var gOriginY = box.min.y + size.y * (gCentral ? 0.64 : 0.57 + rand() * 0.11);
+      var gTipY = Math.min(
+        gOriginY + (gCentral ? 3.3 + rand() * 0.4 : 2.7 + rand() * 0.8),
+        box.max.y + 0.15);
+      var gBend = (rand() - 0.5) * 1.1;
+      var gp0 = new THREE.Vector3(center.x + gDirX * 0.3, gOriginY, center.z + gDirZ * 0.3);
+      var gp1 = new THREE.Vector3(
+        center.x + gDirX * gReach * 0.32 - gDirZ * gBend * 0.3,
+        gOriginY + (gTipY - gOriginY) * 0.36,
+        center.z + gDirZ * gReach * 0.32 + gDirX * gBend * 0.3);
+      var gp2 = new THREE.Vector3(
+        center.x + gDirX * gReach * 0.7 - gDirZ * gBend * 0.7,
+        gOriginY + (gTipY - gOriginY) * 0.72,
+        center.z + gDirZ * gReach * 0.7 + gDirX * gBend * 0.7);
+      var gp3 = new THREE.Vector3(
+        center.x + gDirX * gReach - gDirZ * gBend,
+        gTipY,
+        center.z + gDirZ * gReach + gDirX * gBend);
+      var gCurve = new THREE.CatmullRomCurve3([gp0, gp1, gp2, gp3]);
+      taperedBranch(gCurve, gCentral ? 0.085 : 0.105);
+      gapBlossomAlong(gCurve, isSmall ? 30 : 52, 0.34, 0.46, 1.18);
+      for (var gtw = 0; gtw < 2; gtw++) {
+        var gt0 = 0.55 + gtw * 0.22 + rand() * 0.07;
+        var gStart = gCurve.getPointAt(gt0);
+        var gSide = gtw === 0 ? 1 : -1;
+        var gTwigAng = gAng + gSide * (0.5 + rand() * 0.5);
+        var gTwigReach = 1.0 + rand() * 0.7;
+        var gTwigTip = new THREE.Vector3(
+          gStart.x + Math.cos(gTwigAng) * gTwigReach,
+          Math.min(gStart.y + 0.7 + rand() * 0.55, box.max.y + 0.14),
+          gStart.z + Math.sin(gTwigAng) * gTwigReach);
+        var gTwigMid = gStart.clone().lerp(gTwigTip, 0.5);
+        gTwigMid.y += 0.14;
+        gTwigMid.x += (rand() - 0.5) * 0.25;
+        gTwigMid.z += (rand() - 0.5) * 0.25;
+        var gTwigCurve = new THREE.CatmullRomCurve3([gStart, gTwigMid, gTwigTip]);
+        taperedBranch(gTwigCurve, 0.045);
+        gapBlossomAlong(gTwigCurve, isSmall ? 11 : 18, 0.18, 0.38, 1.08);
+      }
+    }
+    var gapInst = new THREE.InstancedMesh(geo, mat, gapPoints.length * cardsPerPoint);
+    var gapIdx = 0;
+    gapPoints.forEach(function (c) {
+      var base = (0.52 + rand() * 0.34) * c.s;
+      var yaw = rand() * Math.PI;
+      for (var k = 0; k < cardsPerPoint; k++) {
+        e.set((rand() - 0.5) * 0.9, yaw + k * Math.PI / 3, (rand() - 0.5) * 0.9);
+        q.setFromEuler(e);
+        sc.set(base, base * (0.9 + rand() * 0.2), 1);
+        pv.set(c.x, c.y, c.z);
+        m.compose(pv, q, sc);
+        gapInst.setMatrixAt(gapIdx, m);
+        gapInst.setColorAt(gapIdx, palette[Math.floor(rand() * palette.length)]);
+        gapIdx++;
+      }
+    });
+    gapInst.castShadow = false;
+    gapInst.receiveShadow = false;
+    scene.add(gapInst);
     return maxRadial;
   }
 
