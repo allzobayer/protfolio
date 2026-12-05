@@ -1,6 +1,7 @@
-/* fullscreen-tree 20261205-tree2
+/* fullscreen-tree 20261205-tree3
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
-   clusters sampled from the model's own upper-canopy vertices. */
+   cards sampled from the model's own upper-canopy vertices, with a
+   tip-weighted pass so empty branch tips get blossom too. */
 (function () {
   "use strict";
   var stage = document.getElementById("tree-stage");
@@ -107,7 +108,7 @@
     tree.updateMatrixWorld(true);
     var size = box.getSize(new THREE.Vector3());
     var center = box.getCenter(new THREE.Vector3());
-    var yMin = box.min.y + size.y * 0.55;
+    var yMin = box.min.y + size.y * 0.50;
     var candidates = [];
     var maxRadial = 0.001;
     var v = new THREE.Vector3();
@@ -124,17 +125,43 @@
       }
     });
     if (!candidates.length) return maxRadial;
-    var target = isSmall ? 500 : 850;
+    var target = isSmall ? 700 : 1150;
     var chosen = [];
     var seen = {};
+    function voxelKey(c, cell) {
+      return Math.round(c.x / cell) + "," + Math.round(c.y / cell) + "," + Math.round(c.z / cell);
+    }
+    /* Pass 1 — branch tips: thin tips have few vertices, so plain
+       random sampling starves them. Score every candidate by how
+       extremal it is (outer radial + height), then greedily take
+       the most extremal points with spacing so tips all over the
+       canopy get covered, not just the single widest branch. */
+    candidates.forEach(function (c) {
+      var hFrac = (c.y - yMin) / Math.max(0.001, box.max.y - yMin);
+      c.tipScore = (c.radial / maxRadial) * 1.15 + hFrac * 0.85;
+    });
+    var byTip = candidates.slice().sort(function (a, b) { return b.tipScore - a.tipScore; });
+    var tipQuota = Math.round(target * 0.38);
+    var tipCells = {};
+    for (var ti = 0; ti < byTip.length && chosen.length < tipQuota; ti++) {
+      var tc = byTip[ti];
+      var tKey = voxelKey(tc, 0.34);
+      if (tipCells[tKey]) continue;
+      tipCells[tKey] = 1;
+      seen[voxelKey(tc, 0.18)] = 1;
+      tc.tip = true;
+      chosen.push(tc);
+    }
+    /* Pass 2 — fill the canopy body with weighted random sampling,
+       biased to the top and outer branches as before. */
     var guard = 0;
-    while (chosen.length < target && guard < target * 60) {
+    while (chosen.length < target && guard < target * 80) {
       guard++;
       var c = candidates[Math.floor(rand() * candidates.length)];
-      var hFrac = (c.y - yMin) / Math.max(0.001, box.max.y - yMin);
-      var weight = 0.25 + Math.pow(hFrac, 1.4) * 0.9 + (c.radial / maxRadial) * 0.55;
-      if (rand() > weight / 1.7) continue;
-      var key = Math.round(c.x / 0.22) + "," + Math.round(c.y / 0.22) + "," + Math.round(c.z / 0.22);
+      var hFrac2 = (c.y - yMin) / Math.max(0.001, box.max.y - yMin);
+      var weight = 0.22 + Math.pow(hFrac2, 1.3) * 0.9 + (c.radial / maxRadial) * 0.7;
+      if (rand() > weight / 1.85) continue;
+      var key = voxelKey(c, 0.18);
       if (seen[key]) continue;
       seen[key] = 1;
       chosen.push(c);
@@ -204,13 +231,21 @@
         e = new THREE.Euler(), sc = new THREE.Vector3(), pv = new THREE.Vector3();
     var instIdx = 0;
     chosen.forEach(function (c) {
-      var base = 0.46 + rand() * 0.34;
+      var base = (0.46 + rand() * 0.34) * (c.tip ? 1.18 : 1);
       var yaw = rand() * Math.PI;
+      /* Tip cards sit slightly outward/up so they cap the bare tip. */
+      var outX = 0, outZ = 0;
+      if (c.tip && c.radial > 0.001) {
+        outX = ((c.x - center.x) / c.radial) * 0.09;
+        outZ = ((c.z - center.z) / c.radial) * 0.09;
+      }
       for (var k = 0; k < cardsPerPoint; k++) {
         e.set((rand() - 0.5) * 0.9, yaw + k * Math.PI / 3, (rand() - 0.5) * 0.9);
         q.setFromEuler(e);
         sc.set(base, base * (0.9 + rand() * 0.2), 1);
-        pv.set(c.x + (rand() - 0.5) * 0.12, c.y + (rand() - 0.5) * 0.12, c.z + (rand() - 0.5) * 0.12);
+        pv.set(c.x + outX + (rand() - 0.5) * 0.12,
+               c.y + (c.tip ? 0.05 : 0) + (rand() - 0.5) * 0.12,
+               c.z + outZ + (rand() - 0.5) * 0.12);
         m.compose(pv, q, sc);
         inst.setMatrixAt(instIdx, m);
         inst.setColorAt(instIdx, palette[Math.floor(rand() * palette.length)]);
@@ -316,7 +351,7 @@
   for (var pi = 0; pi < PARTS; pi++) {
     (function (idx) {
       var xhr = new XMLHttpRequest();
-      xhr.open("GET", "tree-part-" + idx + ".txt?v=20261205-tree2", true);
+      xhr.open("GET", "tree-part-" + idx + ".txt?v=20261205-tree3", true);
       xhr.onprogress = function (e) {
         partLoaded[idx] = e.loaded;
         if (e.lengthComputable) partTotal[idx] = e.total;
