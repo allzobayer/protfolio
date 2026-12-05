@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree6
+/* fullscreen-tree 20261205-tree7
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -355,7 +355,9 @@
     applyFit();
     if (!reducedMotion && !interacted) {
       var endDist = camera.position.distanceTo(controls.target);
-      intro = { start: performance.now(), duration: 2800, from: endDist * 1.35, to: endDist };
+      /* Clock starts on the first rendered frame (in tick), so a
+         slow device does not spend the intro before first paint. */
+      intro = { last: null, elapsed: 0, duration: 2800, from: endDist * 1.35, to: endDist };
       var dirNow = camera.position.clone().sub(controls.target).normalize();
       camera.position.copy(controls.target).addScaledVector(dirNow, intro.from);
     }
@@ -438,7 +440,12 @@
     requestAnimationFrame(tick);
     if (document.hidden) return;
     if (intro) {
-      var t = Math.min(1, (performance.now() - intro.start) / intro.duration);
+      /* Advance by capped frame delta so slow first frames do not
+         consume the whole intro before it is ever painted. */
+      var now = performance.now();
+      if (intro.last !== null) intro.elapsed += Math.min(100, now - intro.last);
+      intro.last = now;
+      var t = Math.min(1, intro.elapsed / intro.duration);
       var eased = 1 - Math.pow(1 - t, 3);
       var dist = intro.from + (intro.to - intro.from) * eased;
       var offset = camera.position.clone().sub(controls.target);
