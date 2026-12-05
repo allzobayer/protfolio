@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree7
+/* fullscreen-tree 20261205-tree8
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -321,6 +321,51 @@
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
     scene.add(spark);
+    /* Extra density layer (added on top; the blossom above is
+       untouched): ~80% more points with slightly smaller cards so
+       the canopy feels full and deep without turning into a solid
+       blob. Inner cards are tinted deeper pink, outer cards lighter,
+       which gives the canopy depth. Mobile gets fewer for speed. */
+    var extraTarget = isSmall ? 550 : 900;
+    var extraChosen = [];
+    var extraSeen = {};
+    var extraGuard = 0;
+    while (extraChosen.length < extraTarget && extraGuard < extraTarget * 90) {
+      extraGuard++;
+      var ec = candidates[Math.floor(rand() * candidates.length)];
+      var ehFrac = (ec.y - yMin) / Math.max(0.001, box.max.y - yMin);
+      var eWeight = 0.18 + Math.pow(ehFrac, 1.2) * 0.95 + (ec.radial / maxRadial) * 0.85;
+      if (rand() > eWeight / 2.0) continue;
+      var eKey = voxelKey(ec, 0.13);
+      if (extraSeen[eKey]) continue;
+      extraSeen[eKey] = 1;
+      extraChosen.push(ec);
+    }
+    var extraInst = new THREE.InstancedMesh(geo, mat, extraChosen.length * cardsPerPoint);
+    var deepPalette = [0xffa8cc, 0xff93c2, 0xffb7d5, 0xff8fbe]
+      .map(function (hex) { return new THREE.Color(hex); });
+    var eIdx = 0;
+    extraChosen.forEach(function (c) {
+      var radialFrac = c.radial / maxRadial;
+      var base = (0.34 + rand() * 0.26) * (radialFrac > 0.75 ? 1.12 : 1);
+      var yaw = rand() * Math.PI;
+      for (var k = 0; k < cardsPerPoint; k++) {
+        e.set((rand() - 0.5) * 0.9, yaw + k * Math.PI / 3, (rand() - 0.5) * 0.9);
+        q.setFromEuler(e);
+        sc.set(base, base * (0.9 + rand() * 0.2), 1);
+        pv.set(c.x + (rand() - 0.5) * 0.16,
+               c.y + 0.03 + (rand() - 0.5) * 0.16,
+               c.z + (rand() - 0.5) * 0.16);
+        m.compose(pv, q, sc);
+        extraInst.setMatrixAt(eIdx, m);
+        var tintPool = radialFrac < 0.55 ? deepPalette : palette;
+        extraInst.setColorAt(eIdx, tintPool[Math.floor(rand() * tintPool.length)]);
+        eIdx++;
+      }
+    });
+    extraInst.castShadow = false;
+    extraInst.receiveShadow = false;
+    scene.add(extraInst);
     return maxRadial;
   }
 
