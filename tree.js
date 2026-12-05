@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree10
+/* fullscreen-tree 20261205-tree11
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -367,56 +367,15 @@
     extraInst.castShadow = false;
     extraInst.receiveShadow = false;
     scene.add(extraInst);
-    /* Extra top branches (added on top; everything above is
-       untouched): from above, the crown centre looked bald/empty.
-       Curved tapered branches grow from the upper trunk upward and
-       outward, fork into twigs, and carry the same drawn blossom
-       cards densely along their length so the top silhouette is
-       filled. Tips stay inside the existing fit bounds, so the
-       framing/camera do not change. */
-    var barkMat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.95, metalness: 0
-    });
-    var barkBase = new THREE.Color(0x5d543c);
-    var barkTip = new THREE.Color(0x8a7f5c);
-    function taperedBranch(curve, rBase, rTip) {
-      var segs = 16, radialSegs = 7;
-      var frames = curve.computeFrenetFrames(segs, false);
-      var positions = [], colors = [], indices = [];
-      var pt = new THREE.Vector3(), col = new THREE.Color();
-      for (var i = 0; i <= segs; i++) {
-        var t = i / segs;
-        curve.getPointAt(t, pt);
-        var r = rBase + (rTip - rBase) * Math.pow(t, 0.8);
-        col.copy(barkBase).lerp(barkTip, t);
-        for (var j = 0; j <= radialSegs; j++) {
-          var a = (j / radialSegs) * Math.PI * 2;
-          var nx = Math.cos(a), ny = Math.sin(a);
-          var vx = pt.x + r * (nx * frames.normals[i].x + ny * frames.binormals[i].x);
-          var vy = pt.y + r * (nx * frames.normals[i].y + ny * frames.binormals[i].y);
-          var vz = pt.z + r * (nx * frames.normals[i].z + ny * frames.binormals[i].z);
-          positions.push(vx, vy, vz);
-          var shade = 0.88 + rand() * 0.24;
-          colors.push(col.r * shade, col.g * shade, col.b * shade);
-        }
-      }
-      for (var s = 0; s < segs; s++) {
-        for (var q2 = 0; q2 < radialSegs; q2++) {
-          var a0 = s * (radialSegs + 1) + q2;
-          var b0 = a0 + radialSegs + 1;
-          indices.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1);
-        }
-      }
-      var g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-      g.setIndex(indices);
-      g.computeVertexNormals();
-      var mesh = new THREE.Mesh(g, barkMat);
-      mesh.castShadow = true;
-      scene.add(mesh);
-      return mesh;
-    }
+    /* Extra top blossom fill, leaves only (added on top;
+       everything above is untouched): from above, the crown
+       centre looked bald/empty. Invisible curved guides rise
+       from the upper trunk upward/outward at varied heights and
+       directions, and the same drawn blossom cards sit densely
+       along them, densest near the top centre and tips, so the
+       top view is filled with a natural silhouette (no flat
+       cap, no added branch meshes). Tips stay inside the
+       existing fit bounds, so framing/camera do not change. */
     var topPoints = [];
     function blossomAlong(curve, count, tStart, spread, sizeMul) {
       var pt = new THREE.Vector3();
@@ -457,7 +416,6 @@
         tipY,
         center.z + dirZ * reach + dirX * bend);
       var curve = new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
-      taperedBranch(curve, central ? 0.13 : 0.105, 0.022);
       blossomAlong(curve, isSmall ? 30 : 56, 0.42, 0.34, 1);
       /* Two forked twigs near the tip of each branch. */
       for (var tw = 0; tw < 2; tw++) {
@@ -473,7 +431,6 @@
         var twigMid = start.clone().lerp(twigTip, 0.5);
         twigMid.y += 0.12;
         var twigCurve = new THREE.CatmullRomCurve3([start, twigMid, twigTip]);
-        taperedBranch(twigCurve, 0.042, 0.011);
         blossomAlong(twigCurve, isSmall ? 12 : 24, 0.2, 0.27, 0.92);
       }
     }
