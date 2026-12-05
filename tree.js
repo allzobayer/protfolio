@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree8
+/* fullscreen-tree 20261205-tree9
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -98,7 +98,8 @@
   controls.dampingFactor = 0.06;
   controls.enablePan = false;
   controls.autoRotate = !reducedMotion;
-  controls.autoRotateSpeed = 0.7;
+  /* Slow cinematic turn (was 0.7, felt too fast). */
+  controls.autoRotateSpeed = 0.35;
   controls.maxPolarAngle = Math.PI * 0.55;
   controls.minPolarAngle = Math.PI * 0.12;
   var interacted = false;
