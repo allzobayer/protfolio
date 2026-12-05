@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree11
+/* fullscreen-tree 20261205-tree12
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -453,6 +453,65 @@
     topInst.castShadow = false;
     topInst.receiveShadow = false;
     scene.add(topInst);
+    /* Extra head/top density layer (added on top; everything
+       above is untouched): the crown/head still showed gaps
+       from above, and a real cherry-blossom crown is fuller
+       at the top. Smaller cards with varied tint sit between
+       the existing top-fill points and on the uppermost model
+       vertices, so the head reads denser without becoming a
+       solid blob. Points stay inside the existing bounds, so
+       framing/camera/speed do not change. Mobile gets fewer. */
+    var headTarget = isSmall ? 380 : 650;
+    var headPoints = [];
+    var headSeen = {};
+    var headGuard = 0;
+    var headYMin = box.min.y + size.y * 0.72;
+    while (headPoints.length < headTarget && headGuard < headTarget * 90) {
+      headGuard++;
+      var hp;
+      if (rand() < 0.55 && topPoints.length) {
+        var tp = topPoints[Math.floor(rand() * topPoints.length)];
+        hp = {
+          x: tp.x + (rand() - 0.5) * 0.85,
+          y: Math.min(tp.y + (rand() - 0.5) * 0.5, box.max.y + 0.12),
+          z: tp.z + (rand() - 0.5) * 0.85
+        };
+      } else {
+        var hc = candidates[Math.floor(rand() * candidates.length)];
+        if (hc.y < headYMin) continue;
+        var hhFrac = (hc.y - headYMin) / Math.max(0.001, box.max.y - headYMin);
+        if (rand() > 0.25 + hhFrac * 0.75) continue;
+        hp = {
+          x: hc.x + (rand() - 0.5) * 0.3,
+          y: hc.y + 0.04 + (rand() - 0.5) * 0.24,
+          z: hc.z + (rand() - 0.5) * 0.3
+        };
+      }
+      var hKey = voxelKey(hp, 0.15);
+      if (headSeen[hKey]) continue;
+      headSeen[hKey] = 1;
+      headPoints.push(hp);
+    }
+    var headInst = new THREE.InstancedMesh(geo, mat, headPoints.length * cardsPerPoint);
+    var headIdx = 0;
+    headPoints.forEach(function (c) {
+      var base = 0.3 + rand() * 0.22;
+      var yaw = rand() * Math.PI;
+      for (var k = 0; k < cardsPerPoint; k++) {
+        e.set((rand() - 0.5) * 0.9, yaw + k * Math.PI / 3, (rand() - 0.5) * 0.9);
+        q.setFromEuler(e);
+        sc.set(base, base * (0.9 + rand() * 0.2), 1);
+        pv.set(c.x, c.y, c.z);
+        m.compose(pv, q, sc);
+        headInst.setMatrixAt(headIdx, m);
+        var headTint = rand() < 0.45 ? deepPalette : palette;
+        headInst.setColorAt(headIdx, headTint[Math.floor(rand() * headTint.length)]);
+        headIdx++;
+      }
+    });
+    headInst.castShadow = false;
+    headInst.receiveShadow = false;
+    scene.add(headInst);
     return maxRadial;
   }
 
