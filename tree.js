@@ -1,4 +1,4 @@
-/* fullscreen-tree 20261205-tree3
+/* fullscreen-tree 20261205-tree4
    Exact Realistic Old Tree model (base64 parts) + cherry blossom
    cards sampled from the model's own upper-canopy vertices, with a
    tip-weighted pass so empty branch tips get blossom too. */
@@ -57,6 +57,41 @@
   ground.receiveShadow = true;
   scene.add(ground);
 
+  /* Wheel controls (mouse + laptop trackpad), registered before
+     OrbitControls so its own wheel zoom never double-applies:
+       scroll up   (deltaY < 0) = zoom in
+       scroll down (deltaY > 0) = zoom out
+       horizontal scroll right (deltaX > 0) = rotate tree right
+       horizontal scroll left  (deltaX < 0) = rotate tree left
+     Drag rotate and pinch zoom stay with OrbitControls. */
+  var wheelResumeTimer = null;
+  renderer.domElement.addEventListener("wheel", function (ev) {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (!controls) return;
+    var unit = ev.deltaMode === 1 ? 16 : (ev.deltaMode === 2 ? window.innerHeight : 1);
+    var dx = ev.deltaX * unit, dy = ev.deltaY * unit;
+    var offset = camera.position.clone().sub(controls.target);
+    if (Math.abs(dx) > Math.abs(dy)) {
+      /* Same direction as dragging right/left. */
+      offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), -dx * 0.003);
+    } else if (dy !== 0) {
+      var dist = offset.length() * Math.exp(dy * 0.0012);
+      dist = Math.max(controls.minDistance, Math.min(controls.maxDistance, dist));
+      offset.setLength(dist);
+    } else {
+      return;
+    }
+    camera.position.copy(controls.target).add(offset);
+    interacted = true;
+    controls.autoRotate = false;
+    if (wheelResumeTimer) clearTimeout(wheelResumeTimer);
+    wheelResumeTimer = setTimeout(function () {
+      controls.autoRotate = !reducedMotion;
+    }, 2500);
+    controls.update();
+  }, { passive: false });
+
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
@@ -73,7 +108,10 @@
   function fitDistance() {
     var vTan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     var hTan = vTan * camera.aspect;
-    return Math.max((fit.size.y / 2) / vTan, fit.radial / hTan) * 1.42;
+    /* Tight margin so the tree fills the screen; portrait needs the
+       closest fit because the radial bound overestimates width. */
+    var margin = camera.aspect < 0.8 ? 1.14 : (camera.aspect < 1.2 ? 1.22 : 1.30);
+    return Math.max((fit.size.y / 2) / vTan, fit.radial / hTan) * margin;
   }
   function applyFit() {
     if (!fit) return;
@@ -289,7 +327,9 @@
     var size = box.getSize(new THREE.Vector3());
     size.y += 0.5;
     fit = {
-      center: box.getCenter(new THREE.Vector3()),
+      /* Target slightly below centre: roots project lower than the
+         box, so this keeps roots and canopy both in frame. */
+      center: box.getCenter(new THREE.Vector3()).add(new THREE.Vector3(0, -0.35, 0)),
       size: size,
       radial: radial,
       radius: box.getBoundingSphere(new THREE.Sphere()).radius
@@ -351,7 +391,7 @@
   for (var pi = 0; pi < PARTS; pi++) {
     (function (idx) {
       var xhr = new XMLHttpRequest();
-      xhr.open("GET", "tree-part-" + idx + ".txt?v=20261205-tree3", true);
+      xhr.open("GET", "tree-part-" + idx + ".txt?v=20261205-tree4", true);
       xhr.onprogress = function (e) {
         partLoaded[idx] = e.loaded;
         if (e.lengthComputable) partTotal[idx] = e.total;
