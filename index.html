@@ -26,7 +26,7 @@
   <meta name="twitter:description" content="Abdullah All Zobayer is a Python backend and frontend developer (learner). Personal portfolio of Abdullah All Zobayer." />
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="stylesheet" href="style.css?v=20261206-day13" />
+    <link rel="stylesheet" href="style.css?v=20261207-day14" />
 
   <script type="application/ld+json">
   {
@@ -65,17 +65,18 @@
   }
   </script>
 </head>
-<body>
+<body data-env="evening">
   <!-- © 2026 Abdullah All Zobayer. All rights reserved. -->
   <main id="fullscreen-tree" aria-label="Interactive 3D cherry blossom tree">
     <div id="tree-stage" data-tree-state="loading"></div>
     <div id="tree-loader" role="status" aria-label="Loading 3D tree"><span id="tree-progress-text">0%</span><span class="loader-track"><span id="tree-progress-fill"></span></span></div>
+    <nav class="env-switch" aria-label="Time of day"><button type="button" data-env-btn="morning">Morning</button><button type="button" data-env-btn="evening" class="active">Evening</button><button type="button" data-env-btn="night">Night</button></nav>
     <div class="identity"><h1>Abdullah All Zobayer</h1><p>Python Backend &amp; Frontend Developer (Learner)</p></div>
     <p id="tree-fallback" hidden></p>
     <noscript><p class="noscript">Enable JavaScript to view the interactive 3D tree.</p></noscript>
   </main>
-  <script src="three.min.js?v=20261206-day13"></script>
-  <script src="skybox-day.js?v=20261206-day13"></script>
-  <script src="tree.js?v=20261206-day13"></script>
+  <script src="three.min.js?v=20261207-day14"></script>
+  <script src="skybox-day.js?v=20261207-day14"></script>
+  <script src="tree.js?v=20261207-day14"></script>
 </body>
 </html>

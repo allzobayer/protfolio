@@ -19,3 +19,14 @@ body{background:linear-gradient(180deg,#57b6f2 0%,#a8dcf7 52%,#8fd45e 100%)}
 /* SEO learner subtitle fit on small phones */
 .identity{max-width:calc(100vw - 40px)}
 .identity p{font-size:clamp(10px,2.9vw,14px)}
+
+/* Morning/Evening/Night switch (20261207-day14) */
+.env-switch{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:3;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(40,30,40,.18)}
+.env-switch button{border:0;background:transparent;padding:7px 13px;border-radius:99px;font:600 13px system-ui,sans-serif;color:#4a3542;cursor:pointer}
+.env-switch button.active{background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(40,30,40,.20)}
+body[data-env="night"] .identity{color:#f2f4ff;text-shadow:0 1px 10px rgba(0,0,20,.85),0 0 22px rgba(0,0,30,.6)}
+body[data-env="night"] .identity p{color:#c6cdea}
+body[data-env="night"] .env-switch{background:rgba(16,20,38,.55)}
+body[data-env="night"] .env-switch button{color:#dbe2f5}
+body[data-env="night"] .env-switch button.active{background:rgba(240,244,255,.92);color:#232a44}
+@media (max-width:480px){.env-switch button{padding:6px 10px;font-size:12px}}
