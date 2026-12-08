@@ -37,3 +37,7 @@ body[data-env="night"] .identity{background:linear-gradient(105deg,rgba(10,14,30
 
 /* Visible name block removed per user (SEO title/meta kept) */
 .identity{display:none !important}
+
+/* Night soft vignette (20261208-day20) */
+#fullscreen-tree::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 2.5s ease;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 52%,rgba(4,3,10,.38) 100%)}
+body[data-env="night"] #fullscreen-tree::after{opacity:1}
