@@ -12,7 +12,7 @@ body{background:linear-gradient(180deg,#dcebf5 0%,#eef3f1 55%,#f6efe7 100%);font
 #tree-fallback,.noscript{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:90vw;text-align:center;color:#5b4a52}
 .identity{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:2;pointer-events:none;color:#43303a;text-shadow:0 1px 10px rgba(255,255,255,.75)}
 .identity h1{margin:0;font-size:clamp(17px,2.2vw,23px);font-weight:650;letter-spacing:.01em;line-height:1.2}
-.identity p{margin:3px 0 0;font-size:clamp(12px,1.4vw,14px);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#7a5566}
+.identity p{margin:3px 0 0;font-size:clamp(12px,1.4vw,14px);font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#4c2f3d}
 /* Day meadow skybox fallback + readable name over grass/sky */
 body{background:linear-gradient(180deg,#57b6f2 0%,#a8dcf7 52%,#8fd45e 100%)}
 .identity{text-shadow:0 1px 10px rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.65)}
@@ -20,7 +20,7 @@ body{background:linear-gradient(180deg,#57b6f2 0%,#a8dcf7 52%,#8fd45e 100%)}
 .identity{max-width:calc(100vw - 40px)}
 .identity p{font-size:clamp(10px,2.9vw,14px)}
 
-/* Morning/Evening/Night switch (20261207-day14) */
+/* Morning/Evening/Night switch (20261208-day15) */
 .env-switch{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:3;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(40,30,40,.18)}
 .env-switch button{border:0;background:transparent;padding:7px 13px;border-radius:99px;font:600 13px system-ui,sans-serif;color:#4a3542;cursor:pointer}
 .env-switch button.active{background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(40,30,40,.20)}
@@ -30,3 +30,10 @@ body[data-env="night"] .env-switch{background:rgba(16,20,38,.55)}
 body[data-env="night"] .env-switch button{color:#dbe2f5}
 body[data-env="night"] .env-switch button.active{background:rgba(240,244,255,.92);color:#232a44}
 @media (max-width:480px){.env-switch button{padding:6px 10px;font-size:12px}}
+
+/* Subtitle readability (20261208-day15): soft backdrop + darker text */
+.identity{padding:10px 14px;border-radius:14px;background:linear-gradient(105deg,rgba(255,250,242,.46),rgba(255,250,242,.16) 72%,rgba(255,250,242,0));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);text-shadow:0 1px 8px rgba(255,255,255,.85)}
+body[data-env="night"] .identity{background:linear-gradient(105deg,rgba(10,14,30,.42),rgba(10,14,30,.14) 72%,rgba(10,14,30,0))}
+
+/* Visible name block removed per user (SEO title/meta kept) */
+.identity{display:none !important}
