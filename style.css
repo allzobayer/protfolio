@@ -20,7 +20,7 @@ body{background:linear-gradient(180deg,#57b6f2 0%,#a8dcf7 52%,#8fd45e 100%)}
 .identity{max-width:calc(100vw - 40px)}
 .identity p{font-size:clamp(10px,2.9vw,14px)}
 
-/* Morning/Evening/Night switch (20261208-day16) */
+/* Morning/Evening/Night switch (20261208-day17) */
 .env-switch{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:3;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(40,30,40,.18)}
 .env-switch button{border:0;background:transparent;padding:7px 13px;border-radius:99px;font:600 13px system-ui,sans-serif;color:#4a3542;cursor:pointer}
 .env-switch button.active{background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(40,30,40,.20)}
@@ -31,7 +31,7 @@ body[data-env="night"] .env-switch button{color:#dbe2f5}
 body[data-env="night"] .env-switch button.active{background:rgba(240,244,255,.92);color:#232a44}
 @media (max-width:480px){.env-switch button{padding:6px 10px;font-size:12px}}
 
-/* Subtitle readability (20261208-day16): soft backdrop + darker text */
+/* Subtitle readability (20261208-day17): soft backdrop + darker text */
 .identity{padding:10px 14px;border-radius:14px;background:linear-gradient(105deg,rgba(255,250,242,.46),rgba(255,250,242,.16) 72%,rgba(255,250,242,0));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);text-shadow:0 1px 8px rgba(255,255,255,.85)}
 body[data-env="night"] .identity{background:linear-gradient(105deg,rgba(10,14,30,.42),rgba(10,14,30,.14) 72%,rgba(10,14,30,0))}
 
