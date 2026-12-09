@@ -41,3 +41,5 @@ body[data-env="night"] .identity{background:linear-gradient(105deg,rgba(10,14,30
 /* Night soft vignette (20261208-day21) */
 #fullscreen-tree::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 2.5s ease;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 52%,rgba(5,8,16,.28) 100%)}
 body[data-env="night"] #fullscreen-tree::after{opacity:1}
+
+/* Morning sky focus (20261208-day22) */
